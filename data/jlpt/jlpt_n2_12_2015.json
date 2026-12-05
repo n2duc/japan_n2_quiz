@@ -807,6 +807,7 @@
             "3": "ようにする",
             "4": "広く感じられる"
           },
+          "ordered_sequence": [3, 1, 4, 2],
           "answer": 4,
           "options_vi": {
             "1": "chỉ bằng việc",
@@ -824,6 +825,7 @@
             "3": "うえに",
             "4": "客の注文を間違えた"
           },
+          "ordered_sequence": [1, 4, 3, 2],
           "answer": 3,
           "options_vi": {
             "1": "hôm nay đã tròn 1 năm mà",
@@ -841,6 +843,7 @@
             "3": "またひどくなって",
             "4": "帰ったせいか"
           },
+          "ordered_sequence": [4, 2, 1, 3],
           "answer": 1,
           "options_vi": {
             "1": "cảm cúm (chủ ngữ)",
@@ -858,6 +861,7 @@
             "3": "食べ物というと",
             "4": "多く含まれる"
           },
+          "ordered_sequence": [2, 4, 3, 1],
           "answer": 3,
           "options_vi": {
             "1": "như thịt, cá, trứng",
@@ -875,6 +879,7 @@
             "3": "最低でも",
             "4": "一日で終わったので"
           },
+          "ordered_sequence": [3, 1, 2, 4],
           "answer": 2,
           "options_vi": {
             "1": "được cho là sẽ mất hai ngày",

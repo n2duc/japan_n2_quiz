@@ -800,14 +800,15 @@
       "questions": [
         {
           "question_number": 45,
-          "question_text": "優しい子になってほしい。娘の ____ ____ ★ ____ 込めたからだ。",
+          "question_text": "優しい子になってほしい。娘の ____ ★ ____ ____ 込めたからだ。",
           "options": {
             "1": "優子に",
             "2": "そういった願いを",
             "3": "名前を",
             "4": "したのは"
           },
-          "answer": 4,
+          "ordered_sequence": [3, 1, 4, 2],
+          "answer": 1,
           "options_vi": {
             "1": "thành Yuuko",
             "2": "ước nguyện như vậy",
@@ -824,6 +825,7 @@
             "3": "として",
             "4": "生活"
           },
+          "ordered_sequence": [4, 1, 2, 3],
           "answer": 2,
           "options_vi": {
             "1": "không thể thiếu đối với",
@@ -841,6 +843,7 @@
             "3": "には",
             "4": "仕事を進める"
           },
+          "ordered_sequence": [2, 4, 3, 1],
           "answer": 3,
           "options_vi": {
             "1": "nên làm thế nào",
@@ -858,6 +861,7 @@
             "3": "しないのでは",
             "4": "意識するのと"
           },
+          "ordered_sequence": [2, 1, 4, 3],
           "answer": 4,
           "options_vi": {
             "1": "bây giờ mình đang rèn luyện chỗ nào",
@@ -875,6 +879,7 @@
             "3": "知らない人はいないくらい",
             "4": "お菓子屋さん"
           },
+          "ordered_sequence": [2, 3, 1, 4],
           "answer": 1,
           "options_vi": {
             "1": "nổi tiếng",

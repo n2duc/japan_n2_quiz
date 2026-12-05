@@ -813,6 +813,7 @@
             "3": "Nhắc đến...",
             "4": "Nổi tiếng"
           },
+          "ordered_sequence": [2, 4, 1, 3],
           "answer": 1
         },
         {
@@ -830,6 +831,7 @@
             "3": "Cắt",
             "4": "Đã cắt"
           },
+          "ordered_sequence": [4, 1, 2, 3],
           "answer": 2
         },
         {
@@ -847,6 +849,7 @@
             "3": "Từ xưa / Vốn dĩ",
             "4": "Từ phía phụ huynh"
           },
+          "ordered_sequence": [2, 1, 3, 4],
           "answer": 3
         },
         {
@@ -864,6 +867,7 @@
             "3": "Vì là...",
             "4": "Ở chòm sao nào đó"
           },
+          "ordered_sequence": [1, 3, 4, 2],
           "answer": 4
         },
         {
@@ -881,6 +885,7 @@
             "3": "Trên phương diện / Khi...",
             "4": "Nhiều"
           },
+          "ordered_sequence": [3, 1, 2, 4],
           "answer": 2
         }
       ]

@@ -1,14 +1,14 @@
 "use client"
 
+import { useLingui } from "@lingui/react"
+import { uiMessages } from "@/lib/i18n/ui-messages"
+
 import React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   SparklesIcon,
   PlayIcon,
   RotateRight01Icon,
-  StarIcon,
-  BookOpen01Icon,
-  CheckmarkBadge01Icon,
 } from "@hugeicons/core-free-icons"
 import { ProgressState } from "@/lib/storage"
 
@@ -29,6 +29,7 @@ export function StatsOverview({
   onPlayRandom,
   onPlayMistakes,
 }: StatsOverviewProps) {
+  const { _: t } = useLingui()
   const answered = progress.answeredCount
   const correct = progress.correctCount
   const accuracy = answered > 0 ? Math.round((correct / answered) * 100) : 0
@@ -45,15 +46,13 @@ export function StatsOverview({
           <div>
             <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-semibold tracking-wider text-indigo-400 uppercase">
               <HugeiconsIcon icon={SparklesIcon} size={14} />
-              JLPT N2 Grammar Master
+              {t(uiMessages.appName)}
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              Luyện Thi Ngữ Pháp N2
+              {t(uiMessages.grammarHeroTitle)}
             </h1>
             <p className="mt-1 max-w-xl text-xs text-zinc-400 sm:text-sm">
-              Kho đề gồm {totalChapters} Chapters, mỗi chapter chuẩn 3 dạng bài:
-              文の文法1, 文の文法2 (★), và 文章の文法 với tổng cộng{" "}
-              {totalQuestions} câu hỏi.
+              {t(uiMessages.grammarHeroDescription.id, { chapters: totalChapters, questions: totalQuestions })}
             </p>
           </div>
 
@@ -61,7 +60,7 @@ export function StatsOverview({
           <div className="grid grid-cols-3 gap-3 self-stretch md:self-auto">
             <div className="min-w-[90px] rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3 text-center sm:p-4">
               <span className="mb-0.5 block text-[11px] font-medium text-zinc-400">
-                Đã làm
+                {t(uiMessages.questionsPracticed)}
               </span>
               <span className="text-lg font-black text-white sm:text-2xl">
                 {answered}
@@ -73,24 +72,24 @@ export function StatsOverview({
 
             <div className="min-w-[90px] rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3 text-center sm:p-4">
               <span className="mb-0.5 block text-[11px] font-medium text-zinc-400">
-                Chính xác
+                {t(uiMessages.accuracy)}
               </span>
               <span className="text-lg font-black text-emerald-400 sm:text-2xl">
                 {accuracy}%
               </span>
               <span className="block text-[10px] text-zinc-500">
-                {correct} đúng
+                {t(uiMessages.correctCount.id, { count: correct })}
               </span>
             </div>
 
             <div className="min-w-[90px] rounded-2xl border border-zinc-800 bg-zinc-900/80 p-3 text-center sm:p-4">
               <span className="mb-0.5 block text-[11px] font-medium text-zinc-400">
-                Điểm tích luỹ
+                {t(uiMessages.cumulativeScore)}
               </span>
               <span className="text-lg font-black text-amber-400 sm:text-2xl">
                 {progress.totalScore}
               </span>
-              <span className="block text-[10px] text-zinc-500">pts</span>
+              <span className="block text-[10px] text-zinc-500">{t(uiMessages.pointsUnit)}</span>
             </div>
           </div>
         </div>
@@ -102,7 +101,7 @@ export function StatsOverview({
             className="flex min-w-[170px] flex-1 cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#3e5c8a] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#4a6da1] active:scale-[0.98]"
           >
             <HugeiconsIcon icon={PlayIcon} size={18} />
-            Luyện tất cả câu hỏi ({totalQuestions})
+            {t(uiMessages.practiceAllWithCount.id, { count: totalQuestions })}
           </button>
 
           <button
@@ -114,7 +113,7 @@ export function StatsOverview({
               size={18}
               className="text-indigo-400"
             />
-            Luyện nhanh ngẫu nhiên (20 câu)
+            {t(uiMessages.practiceRandom)}
           </button>
 
           {mistakesCount > 0 && (
@@ -123,7 +122,7 @@ export function StatsOverview({
               className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-5 py-3.5 text-sm font-semibold text-rose-300 transition hover:bg-rose-500/20 active:scale-[0.98]"
             >
               <HugeiconsIcon icon={RotateRight01Icon} size={17} />
-              Ôn lại {mistakesCount} câu đã làm sai
+              {t(uiMessages.reviewMistakes.id, { count: mistakesCount })}
             </button>
           )}
         </div>

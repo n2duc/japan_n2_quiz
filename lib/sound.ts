@@ -1,13 +1,15 @@
+import { speechText } from "./question-format.mjs"
+
 // Web Audio API sound synthesizer for immediate, reliable sound effects
 class SoundEffects {
   private ctx: AudioContext | null = null
   private soundEnabled: boolean = true
 
-  constructor() {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("n2_quiz_sound")
-      this.soundEnabled = saved !== null ? saved === "true" : true
-    }
+  private listeners = new Set<() => void>()
+
+  public subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => { this.listeners.delete(listener) }
   }
 
   private initCtx() {
@@ -25,20 +27,27 @@ class SoundEffects {
     }
   }
 
-  public isEnabled(): boolean {
-    return this.soundEnabled
+  public isEnabled = (): boolean => {
+    try {
+      return localStorage.getItem("n2_quiz_sound") !== "false"
+    } catch {
+      return this.soundEnabled
+    }
   }
 
   public toggle(): boolean {
-    this.soundEnabled = !this.soundEnabled
-    if (typeof window !== "undefined") {
+    this.soundEnabled = !this.isEnabled()
+    try {
       localStorage.setItem("n2_quiz_sound", String(this.soundEnabled))
+    } catch {
+      // The preference remains available for this session.
     }
+    for (const listener of this.listeners) listener()
     return this.soundEnabled
   }
 
   public playCorrect() {
-    if (!this.soundEnabled) return
+    if (!this.isEnabled()) return
     try {
       this.initCtx()
       if (!this.ctx) return
@@ -75,7 +84,7 @@ class SoundEffects {
   }
 
   public playIncorrect() {
-    if (!this.soundEnabled) return
+    if (!this.isEnabled()) return
     try {
       this.initCtx()
       if (!this.ctx) return
@@ -105,14 +114,7 @@ class SoundEffects {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return
     try {
       window.speechSynthesis.cancel()
-      // Clean blank markers or stars for natural speech
-      const cleanText = text
-        .replace(/（\s*.*?）/g, "なになに")
-        .replace(/___\s*___\s*★\s*___/g, "なになに")
-        .replace(/★/g, "")
-        .replace(/_{2,}/g, "なになに")
-
-      const utterance = new SpeechSynthesisUtterance(cleanText)
+      const utterance = new SpeechSynthesisUtterance(speechText(text))
       utterance.lang = "ja-JP"
       utterance.rate = 0.9
       window.speechSynthesis.speak(utterance)

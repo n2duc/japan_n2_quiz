@@ -1,41 +1,26 @@
 "use client"
 
-import { useLanguage, Language } from "@/lib/i18n"
-import { usePathname } from "next/navigation"
+import { useLingui } from "@lingui/react"
+import { rememberLocale, type Locale } from "@/lib/i18n/locale"
+import { uiMessages } from "@/lib/i18n/ui-messages"
 
 export function LanguageToggle() {
-  const { language, setLanguage } = useLanguage()
-  const pathname = usePathname()
+  const { _: t, i18n } = useLingui()
+  const language = i18n.locale
 
-  const handleSelectLanguage = (targetLang: Language) => {
+  const handleSelectLanguage = (targetLang: Locale) => {
     if (targetLang === language) return
-    setLanguage(targetLang)
-
-    const currentPath =
-      typeof window !== "undefined"
-        ? window.location.pathname
-        : pathname || ""
-
-    if (currentPath) {
-      let targetPath = currentPath
-      if (currentPath.startsWith("/vi")) {
-        targetPath = currentPath.replace(/^\/vi/, `/${targetLang}`)
-      } else if (currentPath.startsWith("/ja")) {
-        targetPath = currentPath.replace(/^\/ja/, `/${targetLang}`)
-      } else {
-        targetPath = `/${targetLang}${currentPath === "/" ? "" : currentPath}`
-      }
-
-      if (typeof window !== "undefined" && window.history) {
-        window.history.replaceState(null, "", targetPath)
-      }
-    }
+    rememberLocale(targetLang)
+    const { pathname, search, hash } = window.location
+    const target = pathname.replace(/^\/(vi|ja)(?=\/|$)/, `/${targetLang}`)
+    // Load the locale's HTML so the theme bootstrap runs before React mounts.
+    window.location.replace(`${target}${search}${hash}`)
   }
 
   return (
     <div
       role="group"
-      aria-label="Language selection"
+      aria-label={t(uiMessages.languageSelection)}
       className="relative grid h-10 w-22 grid-cols-2 rounded-full border border-slate-200 bg-white p-1 select-none dark:border-white/10 dark:bg-[#1a1c26]"
     >
       {/* Sliding active indicator pill */}
@@ -48,6 +33,7 @@ export function LanguageToggle() {
         type="button"
         onClick={() => handleSelectLanguage("vi")}
         title="Tiếng Việt"
+        aria-pressed={language === "vi"}
         className={`relative z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-full text-xs font-bold transition-colors duration-200 ${language === "vi"
           ? "text-white"
           : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
@@ -58,7 +44,8 @@ export function LanguageToggle() {
       <button
         type="button"
         onClick={() => handleSelectLanguage("ja")}
-        title="日本語 (Japanese)"
+        title="日本語"
+        aria-pressed={language === "ja"}
         className={`relative z-10 flex h-full w-full cursor-pointer items-center justify-center rounded-full text-xs font-bold transition-colors duration-200 ${language === "ja"
           ? "text-white"
           : "text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"

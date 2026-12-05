@@ -1,6 +1,8 @@
 "use client"
 
-import React, { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useEffectEvent, useRef } from "react"
+import dynamic from "next/dynamic"
+import { API_BASE } from "@/lib/api-config"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   AiChat01Icon,
@@ -21,98 +23,16 @@ import {
   checkChatHealth,
   sendChatMessageStream,
 } from "@/lib/chat-api"
-import { useLanguage } from "@/lib/i18n"
+import { useLingui } from "@lingui/react"
+import { uiMessages } from "@/lib/i18n/ui-messages"
 import { useQuiz } from "@/lib/quiz-context"
 import { cn } from "@/lib/utils"
 
-import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
-
-function FormattedContent({ text }: { text: string }) {
-  return (
-    <div className="text-sm leading-relaxed text-slate-800 dark:text-zinc-200">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          h1: ({ children }) => (
-            <h1 className="mt-3.5 mb-1.5 text-base font-bold text-slate-900 dark:text-white first:mt-0">
-              {children}
-            </h1>
-          ),
-          h2: ({ children }) => (
-            <h2 className="mt-3 mb-1.5 text-sm font-bold text-slate-900 dark:text-white first:mt-0">
-              {children}
-            </h2>
-          ),
-          h3: ({ children }) => (
-            <h3 className="mt-2.5 mb-1 text-sm font-semibold text-[#5368a4] dark:text-[#9bb0f0] first:mt-0">
-              {children}
-            </h3>
-          ),
-          h4: ({ children }) => (
-            <h4 className="mt-2 mb-1 text-xs font-semibold text-slate-800 dark:text-zinc-200 first:mt-0">
-              {children}
-            </h4>
-          ),
-          p: ({ children }) => (
-            <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>
-          ),
-          strong: ({ children }) => (
-            <strong className="font-semibold text-slate-900 dark:text-white">
-              {children}
-            </strong>
-          ),
-          em: ({ children }) => (
-            <em className="italic text-slate-700 dark:text-zinc-300">
-              {children}
-            </em>
-          ),
-          ul: ({ children }) => (
-            <ul className="mb-2.5 list-disc pl-4 space-y-1 last:mb-0">{children}</ul>
-          ),
-          ol: ({ children }) => (
-            <ol className="mb-2.5 list-decimal pl-4 space-y-1 last:mb-0">{children}</ol>
-          ),
-          li: ({ children }) => (
-            <li className="leading-relaxed marker:text-[#5368a4] dark:marker:text-[#889be0]">
-              {children}
-            </li>
-          ),
-          hr: () => (
-            <hr className="my-3 border-t border-slate-200 dark:border-zinc-800" />
-          ),
-          blockquote: ({ children }) => (
-            <blockquote className="my-2 border-l-2 border-[#5368a4] pl-3 italic text-slate-600 dark:text-zinc-400">
-              {children}
-            </blockquote>
-          ),
-          code: ({ children, className }) => {
-            const isInline = !className
-            if (isInline) {
-              return (
-                <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs text-[#5368a4] dark:bg-zinc-800 dark:text-[#9bb0f0]">
-                  {children}
-                </code>
-              )
-            }
-            return (
-              <code className="block overflow-x-auto rounded-lg bg-slate-100 p-2.5 font-mono text-xs text-slate-800 dark:bg-zinc-900 dark:text-zinc-200">
-                {children}
-              </code>
-            )
-          },
-        }}
-      >
-        {text}
-      </ReactMarkdown>
-    </div>
-  )
-}
+const FormattedContent = dynamic(() => import("./chat-formatted-content").then((mod) => mod.FormattedContent))
 
 export function ChatBot() {
-  const { language } = useLanguage()
+  const { _: t } = useLingui()
   const { isQuizActive } = useQuiz()
-  const isJa = language === "ja"
 
   const [isOpen, setIsOpen] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
@@ -126,188 +46,158 @@ export function ChatBot() {
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
-  // Escape key to minimize or close chat
-  useEffect(() => {
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
-        if (isExpanded) {
-          setIsExpanded(false)
-        } else {
-          setIsOpen(false)
-        }
-      }
-    }
-    window.addEventListener("keydown", handleGlobalKeyDown)
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown)
-  }, [isOpen, isExpanded])
+  const activeRequest = useRef<{ controller: AbortController; id: string } | null>(null)
+  const retryLabel = t(uiMessages.retryChat)
+  const sendLabel = t(uiMessages.sendChat)
 
-  // Quick suggestions
-  const suggestions = isJa
-    ? [
-      "「〜にほかならない」の意味と例文を教えて",
-      "「〜にあたって」と「〜に際して」の違いは？",
-      "2025年7月のN2問題1で「才能」の読み方は？",
-    ]
-    : [
-      "Giải thích ngữ pháp 〜にほかならない và cho ví dụ",
-      "Phân biệt 〜にあたって và 〜に際して",
-      "Từ 才能 trong đề thi N2 07/2025 đọc là gì?",
-    ]
+  const suggestions = [
+    t(uiMessages.askGrammarExample),
+    t(uiMessages.askGrammarDifference),
+    t(uiMessages.askReading),
+  ]
 
-  // Check health periodically or on open
-  useEffect(() => {
-    checkChatHealth().then(setIsServerHealthy)
-    const interval = setInterval(() => {
-      checkChatHealth().then(setIsServerHealthy)
-    }, 30000)
-    return () => clearInterval(interval)
-  }, [])
-
-  // Auto scroll to bottom
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
+  const cancelResponse = () => {
+    const request = activeRequest.current
+    if (!request) return
+    activeRequest.current = null
+    request.controller.abort()
+    setIsStreaming(false)
+    setMessages((prev) => prev.filter((message) => message.id !== request.id && message.id !== `u-${request.id}`))
   }
 
-  useEffect(() => {
-    scrollToBottom()
-  }, [messages, isStreaming])
+  const closeChat = () => {
+    cancelResponse()
+    setIsOpen(false)
+  }
 
-  // Focus input on open
-  useEffect(() => {
-    if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150)
-    }
-  }, [isOpen])
-
-  // Global listener for "open-n2-ai-chat" event
-  useEffect(() => {
-    const handleOpenChat = (e: Event) => {
-      const customEvent = e as CustomEvent<{
-        prompt?: string
-        autoSend?: boolean
-      }>
-      setIsOpen(true)
-      if (customEvent.detail?.prompt) {
-        if (customEvent.detail.autoSend) {
-          handleSendMessage(customEvent.detail.prompt)
-        } else {
-          setInput(customEvent.detail.prompt)
-        }
-      }
-    }
-
-    window.addEventListener("open-n2-ai-chat", handleOpenChat)
-    return () => window.removeEventListener("open-n2-ai-chat", handleOpenChat)
-  }, [messages, isStreaming])
-
-  const handleSendMessage = async (textToSend?: string) => {
-    const query = (textToSend || input).trim()
-    if (!query || isStreaming) return
-
-    const userMessage: ChatMessage = {
-      id: "u_" + Date.now(),
-      role: "user",
-      content: query,
-      createdAt: Date.now(),
-    }
-
-    const assistantId = "a_" + Date.now()
-    const assistantMessage: ChatMessage = {
-      id: assistantId,
-      role: "assistant",
-      content: "",
-      isStreaming: true,
-      sources: [],
-      createdAt: Date.now(),
-    }
-
-    setMessages((prev) => [...prev, userMessage, assistantMessage])
+  const handleSendMessage = async (textToSend = input) => {
+    const query = textToSend.trim()
+    if (!query || activeRequest.current) return
+    const id = crypto.getRandomValues(new Uint32Array(2)).join("-")
+    const controller = new AbortController()
+    activeRequest.current = { controller, id }
+    const createdAt = Date.now()
+    const history = messages.filter((message, i) =>
+      !message.error && !message.isStreaming && !messages[i + 1]?.error
+    ).map(({ role, content }) => ({ role, content }))
+    setMessages((prev) => [...prev,
+      { id: `u-${id}`, role: "user", content: query, createdAt },
+      { id, role: "assistant", content: "", isStreaming: true, createdAt },
+    ])
     setInput("")
     setIsStreaming(true)
 
-    // Build history (excluding error messages)
-    const historyPayload = messages
-      .filter((m) => !m.error)
-      .map((m) => ({
-        role: m.role,
-        content: m.content,
-      }))
+    let accumulated = ""
+    let sources: ChatSourceItem[] = []
+    let frame: number | undefined
+    const updateAssistant = (update: Partial<ChatMessage>) => {
+      if (activeRequest.current?.id !== id) return
+      setMessages((prev) => prev.map((entry) => entry.id === id ? { ...entry, ...update } : entry))
+    }
 
-    let accumulatedText = ""
-    let capturedSources: ChatSourceItem[] = []
+    const clearFrame = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame)
+    }
 
-    await sendChatMessageStream(query, historyPayload, {
-      onSources: (sources) => {
-        capturedSources = sources
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantId ? { ...msg, sources } : msg
-          )
-        )
-      },
+    await sendChatMessageStream(query, history, {
+      onSources: (result) => { sources = result },
       onToken: (token) => {
-        accumulatedText += token
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantId
-              ? { ...msg, content: accumulatedText }
-              : msg
-          )
-        )
+        accumulated += token
+        if (frame !== undefined) return
+        frame = requestAnimationFrame(() => {
+          frame = undefined
+          updateAssistant({ content: accumulated })
+        })
       },
-      onComplete: (fullText) => {
-        setIsStreaming(false)
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantId
-              ? {
-                ...msg,
-                content: fullText || accumulatedText,
-                sources: capturedSources,
-                isStreaming: false,
-              }
-              : msg
-          )
-        )
-      },
-      onError: (err) => {
-        setIsStreaming(false)
-        const errorMsg = isJa
-          ? `エラーが発生しました: ${err.message}. バックエンドAPI (http://localhost:8000) が起動しているか確認してください。`
-          : `Không thể kết nối đến AI server (${err.message}). Bạn hãy đảm bảo API đã được khởi động tại http://localhost:8000.`;
-
-        setMessages((prev) =>
-          prev.map((msg) =>
-            msg.id === assistantId
-              ? {
-                ...msg,
-                content: errorMsg,
-                isStreaming: false,
-                error: true,
-              }
-              : msg
-          )
-        )
-      },
-    })
+      onComplete: (content) => updateAssistant({ content, sources, isStreaming: false }),
+      onError: (error) => updateAssistant({
+        content: t(uiMessages.chatConnectionError.id, { url: API_BASE, detail: error.message }),
+        isStreaming: false,
+        error: true,
+      }),
+    }, controller.signal)
+    clearFrame()
+    if (activeRequest.current?.id === id) {
+      activeRequest.current = null
+      setIsStreaming(false)
+    }
   }
 
+  const openFromQuiz = useEffectEvent((event: Event) => {
+    const detail = (event as CustomEvent<{ prompt?: string; autoSend?: boolean }>).detail
+    setIsOpen(true)
+    if (detail?.prompt && detail.autoSend && !activeRequest.current) {
+      void handleSendMessage(detail.prompt)
+    } else if (detail?.prompt) {
+      setInput(detail.prompt)
+    }
+  })
+
+  const handleEscape = useEffectEvent((event: KeyboardEvent) => {
+    if (event.key !== "Escape" || !isOpen) return
+    if (isExpanded) setIsExpanded(false)
+    else closeChat()
+  })
+
+  useEffect(() => {
+    const listener = (event: Event) => openFromQuiz(event)
+    const escape = (event: KeyboardEvent) => handleEscape(event)
+    window.addEventListener("open-n2-ai-chat", listener)
+    window.addEventListener("keydown", escape)
+    return () => {
+      window.removeEventListener("open-n2-ai-chat", listener)
+      window.removeEventListener("keydown", escape)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isOpen) return
+    const controller = new AbortController()
+    const refresh = () => {
+      if (document.visibilityState === "hidden") return
+      void checkChatHealth(controller.signal).then((healthy) => {
+        if (!controller.signal.aborted) setIsServerHealthy(healthy)
+      })
+    }
+    refresh()
+    const interval = setInterval(refresh, 30_000)
+    inputRef.current?.focus()
+    return () => {
+      clearInterval(interval)
+      controller.abort()
+    }
+  }, [isOpen])
+
+  useEffect(() => () => {
+    const request = activeRequest.current
+    activeRequest.current = null
+    request?.controller.abort()
+  }, [])
+
+  useEffect(() => {
+    if (isOpen) messagesEndRef.current?.scrollIntoView({ block: "end" })
+  }, [isOpen, messages])
+
   const handleClearHistory = () => {
+    cancelResponse()
     setMessages([])
     setExpandedSourceIndex(null)
   }
 
-  const handleCopy = (id: string, text: string) => {
-    navigator.clipboard.writeText(text)
-    setCopiedId(id)
-    setTimeout(() => setCopiedId(null), 2000)
+  const handleCopy = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopiedId(id)
+      setTimeout(() => setCopiedId((current) => current === id ? null : current), 2000)
+    } catch {
+      // Text remains selectable when clipboard access is unavailable.
+    }
   }
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault()
-      handleSendMessage()
-    }
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return
+    event.preventDefault()
+    void handleSendMessage()
   }
 
   return (
@@ -329,7 +219,7 @@ export function ChatBot() {
               )}
             </div>
             <span className="text-sm font-semibold tracking-wide">
-              {isJa ? "AI アシスタント" : "AI Trợ Giảng"}
+              {t(uiMessages.assistantName)}
             </span>
           </button>
         </div>
@@ -346,6 +236,8 @@ export function ChatBot() {
       {/* Floating Chat Modal / Drawer */}
       {isOpen && (
         <div
+          role="dialog"
+          aria-labelledby="chat-title"
           className={cn(
             "fixed z-50 flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 shadow-2xl backdrop-blur-xl transition-all duration-300 ease-in-out",
             "dark:border-zinc-800/90 dark:bg-[#121420]/95",
@@ -359,9 +251,7 @@ export function ChatBot() {
             onDoubleClick={() => setIsExpanded((prev) => !prev)}
             className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-r from-slate-50 via-white to-slate-50 px-4 py-3.5 select-none dark:border-zinc-800/80 dark:from-[#161928] dark:via-[#121420] dark:to-[#161928]"
             title={
-              isJa
-                ? "ダブルクリックで拡大/縮小"
-                : "Nhấn đúp chuột để phóng to/thu nhỏ"
+              t(uiMessages.resizeChatHint)
             }
           >
             <div className="flex items-center gap-2.5">
@@ -370,8 +260,8 @@ export function ChatBot() {
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                    {isJa ? "JLPT N2 AI アシスタント" : "JLPT N2 AI Trợ Giảng"}
+                  <h3 id="chat-title" className="text-sm font-bold text-slate-900 dark:text-white">
+                    {t(uiMessages.chatTitle)}
                   </h3>
                   <span
                     className={cn(
@@ -384,15 +274,13 @@ export function ChatBot() {
                     )}
                     title={
                       isServerHealthy
-                        ? "Server online"
-                        : "Không tìm thấy server backend"
+                        ? t(uiMessages.chatOnline)
+                        : t(uiMessages.chatOffline)
                     }
                   />
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                  {isJa
-                    ? "公式過去問・文法検索 (RAG)"
-                    : "Tra cứu đề thi & ngữ pháp chuẩn"}
+                  {t(uiMessages.chatSubtitle)}
                 </p>
               </div>
             </div>
@@ -400,7 +288,7 @@ export function ChatBot() {
             <div className="flex items-center gap-1">
               <button
                 onClick={handleClearHistory}
-                title={isJa ? "会話をクリア" : "Xóa lịch sử chat"}
+                title={t(uiMessages.clearChat)}
                 disabled={messages.length === 0}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-30 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
@@ -410,10 +298,10 @@ export function ChatBot() {
                 onClick={() => setIsExpanded((prev) => !prev)}
                 title={
                   isExpanded
-                    ? (isJa ? "縮小 (元のサイズに戻す)" : "Thu nhỏ (kích thước mặc định)")
-                    : (isJa ? "拡大 (Mở rộng panel)" : "Mở rộng panel chat")
+                    ? (t(uiMessages.collapseChat))
+                    : (t(uiMessages.expandChat))
                 }
-                aria-label={isExpanded ? "Collapse chat panel" : "Expand chat panel"}
+                aria-label={isExpanded ? t(uiMessages.collapseChat) : t(uiMessages.expandChat)}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
                 <HugeiconsIcon
@@ -422,8 +310,8 @@ export function ChatBot() {
                 />
               </button>
               <button
-                onClick={() => setIsOpen(false)}
-                title={isJa ? "閉じる" : "Đóng"}
+                onClick={closeChat}
+                title={t(uiMessages.close)}
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
                 <HugeiconsIcon icon={Cancel01Icon} size={18} />
@@ -435,28 +323,22 @@ export function ChatBot() {
           {isServerHealthy === false && (
             <div className="bg-amber-500/10 px-3 py-1.5 text-center text-xs text-amber-600 dark:text-amber-400">
               ⚠️{" "}
-              {isJa
-                ? "チャットボットに接続できませんでした！後でもう一度お試しください。"
-                : "Chưa kết nối được Chatbot! Hãy quay trở lại sau nhé."}
+              {t(uiMessages.chatUnavailable)}
             </div>
           )}
 
           {/* Messages Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="min-h-0 flex-1 overflow-y-auto p-4 space-y-4">
             {messages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center p-2">
                 <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#5368a4]/10 text-[#5368a4] dark:bg-[#5368a4]/20 dark:text-[#889be0]">
                   <HugeiconsIcon icon={Robot01Icon} size={30} />
                 </div>
                 <h4 className="text-base font-semibold text-slate-900 dark:text-white">
-                  {isJa
-                    ? "何か質問はありますか？"
-                    : "Bạn cần giải đáp điều gì về N2?"}
+                  {t(uiMessages.chatGreeting)}
                 </h4>
                 <p className="mt-1 max-w-[280px] text-xs text-slate-500 dark:text-zinc-400">
-                  {isJa
-                    ? "文法の解説、選択肢の理由、公式過去問の内容をいつでも質問してください。"
-                    : "Hỏi ngữ pháp, tra cứu đề thi, giải thích đáp án câu hỏi hoặc cấu trúc câu."}
+                  {t(uiMessages.chatHelp)}
                 </p>
 
                 {/* Suggestions */}
@@ -494,18 +376,28 @@ export function ChatBot() {
                   <div key={msg.id} className="flex items-start gap-3 w-full py-1.5">
                     <div className="flex-1 min-w-0 text-sm text-slate-800 dark:text-zinc-200">
                       {msg.content ? (
-                        <FormattedContent text={msg.content} />
+                        msg.isStreaming || msg.error
+                          ? <p className="whitespace-pre-wrap break-words">{msg.content}</p>
+                          : <FormattedContent text={msg.content} />
                       ) : msg.isStreaming ? (
                         <div className="flex items-center gap-1.5 text-xs text-slate-400 py-1">
                           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5368a4]" />
                           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5368a4] [animation-delay:0.2s]" />
                           <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#5368a4] [animation-delay:0.4s]" />
                           <span className="ml-1 text-[11px]">
-                            {isJa ? "検索中..." : "Đang tra cứu tài liệu..."}
+                            {t(uiMessages.chatSearching)}
                           </span>
                         </div>
                       ) : null}
 
+                      {msg.error && (
+                        <button type="button" className="mt-2 font-semibold text-[#5368a4] underline dark:text-indigo-300"
+                          disabled={isStreaming}
+                          onClick={() => {
+                            const prompt = messages.find((item) => item.id === `u-${msg.id}`)?.content
+                            if (prompt) void handleSendMessage(prompt)
+                          }}>{retryLabel}</button>
+                      )}
                       {/* Streaming cursor */}
                       {msg.isStreaming && msg.content && (
                         <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-[#5368a4]" />
@@ -516,7 +408,7 @@ export function ChatBot() {
                         <div className="mt-2.5 border-t border-slate-100 pt-2 dark:border-zinc-800/60">
                           <div className="flex items-center gap-1 text-[11px] font-medium text-slate-400 dark:text-zinc-500">
                             <HugeiconsIcon icon={BookOpen01Icon} size={12} />
-                            <span>{isJa ? "参照文献:" : "Nguồn tham chiếu:"}</span>
+                            <span>{t(uiMessages.chatSources)}</span>
                           </div>
                           <div className="mt-1 flex flex-wrap gap-1.5">
                             {msg.sources.map((source, sIdx) => {
@@ -543,7 +435,7 @@ export function ChatBot() {
                                     </span>
                                     {source.page && (
                                       <span className="text-slate-400 dark:text-zinc-500">
-                                        (Trang {source.page})
+                                        {t(uiMessages.sourcePage.id, { page: source.page })}
                                       </span>
                                     )}
                                   </button>
@@ -578,7 +470,7 @@ export function ChatBot() {
                               }
                               size={12}
                             />
-                            <span>{copiedId === msg.id ? (isJa ? "コピー済み" : "Đã chép") : (isJa ? "コピー" : "Sao chép")}</span>
+                            <span>{copiedId === msg.id ? (t(uiMessages.copiedMessage)) : (t(uiMessages.copyMessage))}</span>
                           </button>
                         </div>
                       )}
@@ -601,22 +493,25 @@ export function ChatBot() {
             >
               <textarea
                 ref={inputRef}
+                aria-label={t(uiMessages.chatQuestion)}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
                 rows={1}
                 placeholder={
-                  isJa
-                    ? "質問を入力... (Shift+Enterで改行)"
-                    : "Hỏi ngữ pháp hoặc câu hỏi N2..."
+                  t(uiMessages.chatPlaceholder)
                 }
                 className={cn(
                   "min-h-[36px] flex-1 resize-none bg-transparent px-2 py-1.5 text-sm text-slate-800 outline-none placeholder:text-slate-400 dark:text-zinc-100 dark:placeholder:text-zinc-500",
                   isExpanded ? "max-h-36" : "max-h-24"
                 )}
               />
+              {isStreaming && <button type="button" onClick={cancelResponse}
+                className="min-h-9 rounded-md px-2 text-xs font-semibold">{t(uiMessages.stopChat)}</button>}
               <button
                 type="submit"
+                aria-label={sendLabel}
+                title={sendLabel}
                 disabled={!input.trim() || isStreaming}
                 className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#5368a4] text-white transition hover:bg-[#435588] active:scale-95 disabled:pointer-events-none disabled:opacity-40"
               >

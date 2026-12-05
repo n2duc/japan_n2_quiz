@@ -813,7 +813,8 @@
             "3": "Còn",
             "4": "Trợ từ chủ ngữ/nhấn mạnh"
           },
-          "answer": 3
+          "ordered_sequence": [3, 2, 1, 4],
+          "answer": 1
         },
         {
           "question_number": 46,
@@ -830,7 +831,8 @@
             "3": "Trợ từ",
             "4": "Nhiều vị"
           },
-          "answer": 2
+          "ordered_sequence": [2, 1, 4, 3],
+          "answer": 4
         },
         {
           "question_number": 47,
@@ -847,7 +849,8 @@
             "3": "Ngủ",
             "4": "Làm"
           },
-          "answer": 4
+          "ordered_sequence": [4, 2, 3, 1],
+          "answer": 3
         },
         {
           "question_number": 48,
@@ -864,7 +867,8 @@
             "3": "Đã không nghĩ rằng",
             "4": "Cho là đương nhiên"
           },
-          "answer": 1
+          "ordered_sequence": [4, 1, 2, 3],
+          "answer": 2
         },
         {
           "question_number": 49,
@@ -881,7 +885,8 @@
             "3": "Được vẽ",
             "4": "Giống như thật"
           },
-          "answer": 3
+          "ordered_sequence": [1, 2, 4, 3],
+          "answer": 4
         }
       ]
     }

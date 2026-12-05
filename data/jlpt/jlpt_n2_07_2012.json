@@ -809,6 +809,7 @@
             "3": "いい",
             "4": "といって"
           },
+          "ordered_sequence": [2, 4, 3, 1],
           "answer": 3,
           "options_vi": {
             "1": "đến mức",
@@ -833,6 +834,7 @@
             "3": "ここで待ち合わせて",
             "4": "一緒に行くことに"
           },
+          "ordered_sequence": [3, 4, 1, 2],
           "answer": 1,
           "options_vi": {
             "1": "dù đã hẹn là",
@@ -857,6 +859,7 @@
             "3": "交渉して",
             "4": "入れてもらえないか"
           },
+          "ordered_sequence": [2, 1, 4, 3],
           "answer": 4,
           "options_vi": {
             "1": "đi",
@@ -879,6 +882,7 @@
             "3": "4 時以降に",
             "4": "よろしければ"
           },
+          "ordered_sequence": [4, 3, 2, 1],
           "answer": 2,
           "options_vi": {
             "1": "thì rất cảm ơn",
@@ -901,6 +905,7 @@
             "3": "が",
             "4": "20 人"
           },
+          "ordered_sequence": [3, 4, 2, 1],
           "answer": 2,
           "options_vi": {
             "1": "nếu có",

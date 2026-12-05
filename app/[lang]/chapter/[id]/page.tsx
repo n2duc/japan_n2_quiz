@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation"
-import { getChapterById, getAllChapters } from "@/lib/chapters-data"
+import { getChapterById } from "@/lib/chapters-data"
+import { chapterSummaries } from "@/lib/chapters-registry"
+import { locales } from "@/lib/i18n/locale"
 import { ChapterClientPage } from "./chapter-client"
 
 export function generateStaticParams() {
-  const chapters = getAllChapters()
+  const chapters = chapterSummaries
   const list: { lang: string; id: string }[] = []
-  for (const lang of ["vi", "ja"]) {
+  for (const lang of locales) {
     for (const ch of chapters) {
       list.push({
         lang,
@@ -26,13 +28,11 @@ export default async function ChapterPage({ params }: ChapterPageProps) {
     notFound()
   }
 
-  const chapter =
-    getChapterById(id) ||
-    (!isNaN(Number(id)) ? getChapterById(Number(id)) : undefined)
+  const chapter = await getChapterById(id)
 
   if (!chapter) {
     notFound()
   }
 
-  return <ChapterClientPage chapter={chapter} />
+  return <ChapterClientPage chapter={chapter} source={chapter.category === "exam" ? "jlpt" : "grammar"} />
 }

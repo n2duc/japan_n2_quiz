@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect, useMemo, useCallback } from "react"
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   Home01Icon,
@@ -20,13 +20,16 @@ import {
 } from "@hugeicons/core-free-icons"
 import { QuizQuestionItem } from "@/lib/types"
 import { sounds } from "@/lib/sound"
-import { useLanguage } from "@/lib/i18n"
+import { useLingui } from "@lingui/react"
+import { uiMessages } from "@/lib/i18n/ui-messages"
 import { useQuiz } from "@/lib/quiz-context"
-import { getChapterById } from "@/lib/chapters-data"
+import { useProgress } from "@/hooks/use-progress"
+import { useSoundEnabled } from "@/hooks/use-sound"
+import { summarizeQuiz } from "@/lib/quiz-session"
+import { buildOrderedSentence, splitPassage } from "@/lib/question-format.mjs"
 import {
-  getStoredProgress,
   recordQuestionResult,
-  recordSectionCompleted,
+  recordCompletedSections,
   toggleBookmarkQuestion,
 } from "@/lib/storage"
 
@@ -35,9 +38,9 @@ interface QuizPlayerProps {
   title?: string
   subtitle?: string
   onExit: () => void
-  chapterId?: number | string
-  sectionIndex?: number
-  onNextSection?: (chapterId: number | string, nextSectionIndex: number) => void
+  trackSections?: boolean
+  exitTo: "home" | "sections"
+  nextSection?: { name: string; start: () => void }
 }
 
 export function QuizPlayer({
@@ -45,11 +48,11 @@ export function QuizPlayer({
   title,
   subtitle,
   onExit,
-  chapterId,
-  sectionIndex,
-  onNextSection,
+  trackSections = false,
+  exitTo,
+  nextSection,
 }: QuizPlayerProps) {
-  const { t, formatString, language } = useLanguage()
+  const { _: t } = useLingui()
   const { setIsQuizActive } = useQuiz()
 
   // Track quiz active status for ChatBot and global layout
@@ -60,71 +63,31 @@ export function QuizPlayer({
     }
   }, [setIsQuizActive])
 
-  const activeTitle = title || t.allQuestionsTitle
+  const activeTitle = title || t(uiMessages.allQuestionsTitle)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [selectedAnswers, setSelectedAnswers] = useState<
     Record<number, number>
   >({})
-  const [isAnswered, setIsAnswered] = useState<Record<number, boolean>>({})
   const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
-  const [soundActive, setSoundActive] = useState(true)
-  const [autoAdvance, setAutoAdvance] = useState(false)
   const [isCompleted, setIsCompleted] = useState(false)
-  const [bookmarked, setBookmarked] = useState<Record<string, boolean>>({})
   const [showPassage, setShowPassage] = useState(true)
-
-  // Initialize sound & bookmarks
-  useEffect(() => {
-    setSoundActive(sounds.isEnabled())
-    const progress = getStoredProgress()
-    const bookmarkMap: Record<string, boolean> = {}
-    progress.bookmarkedQuestionIds.forEach((id) => {
-      bookmarkMap[id] = true
-    })
-    setBookmarked(bookmarkMap)
-  }, [])
-
-  // Reset quiz state whenever questions or section change
-  useEffect(() => {
-    setCurrentIndex(0)
-    setSelectedAnswers({})
-    setIsAnswered({})
-    setScore(0)
-    setStreak(0)
-    setIsCompleted(false)
-    setShowPassage(true)
-  }, [questions, sectionIndex])
-
-  const currentChapter =
-    chapterId !== undefined ? getChapterById(chapterId) : undefined
-  const nextSectionIndex =
-    sectionIndex !== undefined ? sectionIndex + 1 : undefined
-  const nextSection =
-    currentChapter &&
-      nextSectionIndex !== undefined &&
-      nextSectionIndex < currentChapter.sections.length
-      ? currentChapter.sections[nextSectionIndex]
-      : undefined
+  const answersRef = useRef<Record<number, number>>({})
+  const quizRegion = useRef<HTMLDivElement>(null)
+  const soundActive = useSoundEnabled()
+  const { bookmarkedQuestionIds } = useProgress()
+  const bookmarked = new Set(bookmarkedQuestionIds)
+  const exitLabel = exitTo === "home" ? t(uiMessages.backHome) : t(uiMessages.backToSections)
+  const exitIcon = exitTo === "home" ? Home01Icon : ArrowLeft01Icon
 
   const currentQ = questions[currentIndex]
   const totalQuestions = questions.length
-
   const currentSelected = selectedAnswers[currentIndex]
-  const currentAnswered = isAnswered[currentIndex] || false
+  const currentAnswered = currentSelected !== undefined
 
-  const handleToggleSound = () => {
-    const newState = sounds.toggle()
-    setSoundActive(newState)
-  }
-
+  const handleToggleSound = () => sounds.toggle()
   const handleToggleBookmark = () => {
-    if (!currentQ) return
-    const isNowBookmarked = toggleBookmarkQuestion(currentQ.id)
-    setBookmarked((prev) => ({
-      ...prev,
-      [currentQ.id]: isNowBookmarked,
-    }))
+    if (currentQ) toggleBookmarkQuestion(currentQ.id)
   }
 
   const handleAskAI = () => {
@@ -134,16 +97,13 @@ export function QuizPlayer({
       .join("\n")
     const prompt =
       currentQ.word
-        ? language === "ja"
-          ? `言葉「${currentQ.word}」の使い方（用法問題）について詳しく解説してください：\n【対象の言葉】\n${currentQ.word}\n\n【選択肢】\n${optionsText}\n\n【正解】: 選択肢 ${currentQ.answer}\nなぜこの選択肢が適切で、他の選択肢での使い方が不自然・誤りなのか、コロケーションや文脈を含めて分かりやすく解説してください。`
-          : `Hãy giải thích chi tiết cách dùng từ「${currentQ.word}」trong câu hỏi này giúp tôi:\n【Từ vựng】:\n${currentQ.word}\n\n【Các câu lựa chọn】:\n${optionsText}\n\n【Đáp án đúng】: Lựa chọn ${currentQ.answer}\nGiải thích tại sao cách dùng ở đáp án này là tự nhiên/chính xác, và tại sao các câu còn lại dùng sai từ này (chỉ ra từ nên thay thế nếu có), phân tích sắc thái ngữ nghĩa.`
-        : language === "ja"
-          ? `この問題について詳しく解説してください：\n【問題】\n${currentQ.questionText}\n\n【選択肢】\n${optionsText}\n\n【正解】: 選択肢 ${currentQ.answer}\nなぜこの選択肢が正解で、他の選択肢が不適切なのか、文法や意味を分かりやすく説明してください。`
-          : `Hãy giải thích chi tiết câu hỏi này giúp tôi:\n【Câu hỏi】:\n${currentQ.questionText}\n\n【Các lựa chọn】:\n${optionsText}\n\n【Đáp án đúng】: Lựa chọn ${currentQ.answer}\nGiải thích tại sao đáp án này đúng và các đáp án khác sai, phân tích cấu trúc ngữ pháp và từ vựng liên quan.`
+        ? t(uiMessages.askWordUsage.id, { word: currentQ.word, options: optionsText, answer: currentQ.answer })
+        : t(uiMessages.askQuestionExplanation.id, { question: currentQ.questionText, options: optionsText, answer: currentQ.answer })
+    const context = [currentQ.sectionInstruction, currentQ.context].filter(Boolean).join("\n\n")
     window.dispatchEvent(
       new CustomEvent("open-n2-ai-chat", {
         detail: {
-          prompt,
+          prompt: context ? `${context}\n\n${prompt}` : prompt,
           autoSend: true,
         },
       })
@@ -155,168 +115,89 @@ export function QuizPlayer({
   }
 
   const handlePrev = useCallback(() => {
-    if (currentIndex > 0) {
-      setCurrentIndex((i) => i - 1)
-    }
-  }, [currentIndex])
+    setCurrentIndex((index) => Math.max(0, index - 1))
+  }, [])
 
   const handleNext = useCallback(() => {
     if (currentIndex < totalQuestions - 1) {
-      setCurrentIndex((i) => i + 1)
-    } else {
-      // Completed quiz
-      setIsCompleted(true)
-      if (chapterId !== undefined && sectionIndex !== undefined) {
-        // Calculate total correct
-        let correctCount = 0
-        questions.forEach((q, idx) => {
-          if (selectedAnswers[idx] === q.answer) correctCount += 1
-        })
-        recordSectionCompleted(
-          chapterId,
-          sectionIndex,
-          correctCount,
-          totalQuestions
-        )
-      }
+      setCurrentIndex((index) => Math.min(totalQuestions - 1, index + 1))
+      return
     }
-  }, [
-    currentIndex,
-    totalQuestions,
-    chapterId,
-    sectionIndex,
-    questions,
-    selectedAnswers,
-  ])
+    if (isCompleted || totalQuestions === 0) return
+    const result = summarizeQuiz(questions, answersRef.current, trackSections)
+    recordCompletedSections(result.completedSections)
+    setIsCompleted(true)
+  }, [currentIndex, isCompleted, questions, totalQuestions, trackSections])
 
-  const handleSelectOption = useCallback(
-    (optKey: number) => {
-      if (isAnswered[currentIndex] || !currentQ) return
+  const handleSelectOption = useCallback((option: number) => {
+    if (!currentQ || !Object.hasOwn(currentQ.options, option) ||
+        Object.hasOwn(answersRef.current, currentIndex)) return
+    const correct = option === currentQ.answer
+    answersRef.current = { ...answersRef.current, [currentIndex]: option }
+    setSelectedAnswers(answersRef.current)
+    if (correct) {
+      sounds.playCorrect()
+      setScore((value) => value + 10)
+      setStreak((value) => value + 1)
+    } else {
+      sounds.playIncorrect()
+      setStreak(0)
+    }
+    recordQuestionResult(currentQ.id, correct)
+  }, [currentIndex, currentQ])
 
-      const isCorrect = optKey === currentQ.answer
-
-      setSelectedAnswers((prev) => ({ ...prev, [currentIndex]: optKey }))
-      setIsAnswered((prev) => ({ ...prev, [currentIndex]: true }))
-
-      if (isCorrect) {
-        sounds.playCorrect()
-        setScore((s) => s + 10)
-        setStreak((st) => st + 1)
-      } else {
-        sounds.playIncorrect()
-        setStreak(0)
-      }
-
-      // Persist result
-      recordQuestionResult(
-        currentQ.id,
-        isCorrect,
-        currentQ.chapterId,
-        currentQ.sectionIndex
-      )
-
-      // Auto-advance if enabled
-      if (autoAdvance) {
-        setTimeout(() => {
-          handleNext()
-        }, 1400)
-      }
-    },
-    [isAnswered, currentIndex, currentQ, autoAdvance, handleNext]
-  )
-
-  // Keyboard navigation support for desktop/laptop
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
-      ) {
-        return
-      }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.isComposing ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+          isCompleted || !currentQ || document.querySelector('[role="dialog"], [role="alertdialog"]')) return
+      const target = event.target
+      if (target instanceof HTMLElement &&
+          (target.closest("input, textarea, select, [contenteditable], button, a, [role=button]") ||
+            (target !== document.body && !quizRegion.current?.contains(target)))) return
 
-      if (isCompleted || !currentQ) return
-
-      if (["1", "2", "3", "4"].includes(e.key)) {
-        e.preventDefault()
-        const optNum = parseInt(e.key)
-        if (!currentAnswered) {
-          handleSelectOption(optNum)
-        }
-      } else if (
-        e.key === "ArrowRight" ||
-        (e.key === "Enter" && currentAnswered) ||
-        (e.key === " " && currentAnswered)
-      ) {
-        e.preventDefault()
+      if (/^[1-9]$/.test(event.key) && Object.hasOwn(currentQ.options, event.key)) {
+        event.preventDefault()
+        handleSelectOption(Number(event.key))
+      } else if (event.key === "ArrowRight" ||
+          (currentAnswered && (event.key === "Enter" || event.key === " "))) {
+        event.preventDefault()
         handleNext()
-      } else if (e.key === "ArrowLeft") {
-        e.preventDefault()
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault()
         handlePrev()
       }
     }
-
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [
-    currentAnswered,
-    isCompleted,
-    currentQ,
-    handleSelectOption,
-    handleNext,
-    handlePrev,
-  ])
+  }, [currentAnswered, currentQ, handleNext, handlePrev, handleSelectOption, isCompleted])
 
   const handleRestart = () => {
+    answersRef.current = {}
     setCurrentIndex(0)
     setSelectedAnswers({})
-    setIsAnswered({})
     setScore(0)
     setStreak(0)
     setIsCompleted(false)
+    setShowPassage(true)
   }
 
-  // Reconstructed sentence for Section 2 (ordered sequence)
   const starSentence = useMemo(() => {
-    if (!currentQ || !currentQ.orderedSequence || !currentQ.questionText)
-      return null
-    const seq = currentQ.orderedSequence
-    const parts = seq.map((optNum) => {
-      const text = currentQ.options[String(optNum)] || ""
-      const isStar = optNum === currentQ.answer
-      return { text, isStar, num: optNum }
-    })
-
-    const regex = /___\s*___\s*★\s*___/
-    const rawTemplate = currentQ.questionText
-
-    if (regex.test(rawTemplate)) {
-      const [before, after] = rawTemplate.split(regex)
-      return { before, parts, after }
-    }
-    return { before: "", parts, after: "" }
+    if (!currentQ?.orderedSequence) return null
+    return buildOrderedSentence(currentQ.questionText, currentQ.options, currentQ.orderedSequence)
   }, [currentQ])
-
-  // Section 3: Highlight active blank in passage
-  const formattedPassage = useMemo(() => {
-    if (!currentQ || !currentQ.context) return null
-    const blankNum = currentQ.questionNumber
-    const lines = currentQ.context.split("\n")
-    return lines
-  }, [currentQ])
+  const context = currentQ?.context
+  const formattedPassage = useMemo(() => context?.split("\n").map(splitPassage), [context])
 
   if (!currentQ && !isCompleted) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center p-6 text-center text-slate-600 dark:text-zinc-300">
-        <p className="text-lg">{t.questionNotFound}</p>
+        <p className="text-lg">{t(uiMessages.questionNotFound)}</p>
         <button
           onClick={onExit}
           className="mt-4 cursor-pointer rounded-full bg-slate-200 px-6 py-2.5 font-medium text-slate-800 transition hover:bg-slate-300 dark:bg-zinc-800 dark:text-white dark:hover:bg-zinc-700"
         >
-          {t.back}
+          {t(uiMessages.back)}
         </button>
       </div>
     )
@@ -324,11 +205,9 @@ export function QuizPlayer({
 
   // Completion Screen
   if (isCompleted) {
-    let correctCount = 0
-    questions.forEach((q, idx) => {
-      if (selectedAnswers[idx] === q.answer) correctCount += 1
-    })
-    const percentage = Math.round((correctCount / totalQuestions) * 100)
+    const result = summarizeQuiz(questions, selectedAnswers, false)
+    const percentage = result.answered ? Math.round((result.correct / result.answered) * 100) : null
+    const resultTitle = result.skipped ? t(uiMessages.quizResultTitle) : t(uiMessages.quizCompletedTitle)
 
     return (
       <div className="m-auto mx-auto my-auto w-full max-w-md sm:max-w-xl lg:max-w-2xl px-4 py-8">
@@ -343,8 +222,11 @@ export function QuizPlayer({
           </div>
 
           <h2 className="mb-2 text-xl sm:text-2xl font-black tracking-tight text-slate-900 dark:text-white">
-            {t.quizCompletedTitle}
+            {resultTitle}
           </h2>
+          <p role="status" className="sr-only">
+            {t(uiMessages.resultSummary.id, { title: resultTitle, correct: result.correct, wrong: result.wrong, skipped: result.skipped })}
+          </p>
           <p className="mx-auto mb-6 max-w-lg text-xs sm:text-sm font-medium text-slate-500 dark:text-zinc-400">
             {activeTitle} {subtitle ? ` • ${subtitle}` : ""}
           </p>
@@ -353,36 +235,41 @@ export function QuizPlayer({
           <div className="mb-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
             <div className="flex flex-col items-center rounded-2xl bg-slate-50/80 p-3 sm:p-3.5 dark:bg-zinc-900/80">
               <span className="min-h-7 flex items-center justify-center text-center text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-400 uppercase dark:text-zinc-400 leading-tight">
-                {t.score}
+                {t(uiMessages.score)}
               </span>
               <span className="text-2xl sm:text-3xl font-black text-amber-500 dark:text-amber-400 tracking-tight">
                 {score}
                 <span className="ml-1 text-[11px] font-semibold text-slate-400 dark:text-zinc-400">
-                  {t.pointsUnit}
+                  {t(uiMessages.pointsUnit)}
                 </span>
               </span>
             </div>
 
             <div className="flex flex-col items-center rounded-2xl bg-slate-50/80 p-3 sm:p-3.5 dark:bg-zinc-900/80">
               <span className="min-h-7 flex items-center justify-center text-center text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-400 uppercase dark:text-zinc-400 leading-tight">
-                {t.accuracy}
+                {t(uiMessages.accuracy)}
               </span>
               <span className="text-2xl sm:text-3xl font-black text-emerald-500 dark:text-emerald-400 tracking-tight">
-                {percentage}%
+                {percentage === null ? "—" : `${percentage}%`}
               </span>
             </div>
 
             <div className="flex flex-col items-center rounded-2xl bg-slate-50/80 p-3 sm:p-3.5 dark:bg-zinc-900/80">
               <span className="min-h-7 flex items-center justify-center text-center text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-400 uppercase dark:text-zinc-400 leading-tight">
-                {t.correct}
+                {t(uiMessages.correct)}
               </span>
               <div className="flex flex-col items-center">
                 <span className="text-2xl sm:text-3xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">
-                  {correctCount}/{totalQuestions}
+                  {result.correct}/{totalQuestions}
                 </span>
-                {totalQuestions - correctCount > 0 && (
-                  <span className="text-[10px] font-semibold text-rose-500 dark:text-rose-400">
-                    {totalQuestions - correctCount} {t.wrong.toLowerCase()}
+                {result.wrong > 0 && (
+                  <span className="text-xs font-semibold text-rose-700 dark:text-rose-400">
+                    {t(uiMessages.wrong)} {result.wrong}
+                  </span>
+                )}
+                {result.skipped > 0 && (
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    {t(uiMessages.skippedQuestions)} {result.skipped}
                   </span>
                 )}
               </div>
@@ -390,7 +277,7 @@ export function QuizPlayer({
 
             <div className="flex flex-col items-center rounded-2xl bg-slate-50/80 p-3 sm:p-3.5 dark:bg-zinc-900/80">
               <span className="min-h-7 flex items-center justify-center text-center text-[10px] sm:text-[11px] font-bold tracking-wider text-slate-400 uppercase dark:text-zinc-400 leading-tight">
-                {t.streak}
+                {t(uiMessages.streak)}
               </span>
               <span className="inline-flex items-center justify-center gap-1 text-2xl sm:text-3xl font-black text-amber-500 dark:text-amber-400 tracking-tight">
                 {streak}
@@ -401,16 +288,13 @@ export function QuizPlayer({
 
           {/* Action Buttons */}
           <div className="flex flex-col gap-3">
-            {nextSection &&
-              onNextSection &&
-              chapterId !== undefined &&
-              nextSectionIndex !== undefined && (
+            {nextSection && (
                 <button
-                  onClick={() => onNextSection(chapterId, nextSectionIndex)}
+                  onClick={nextSection.start}
                   className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#5368a4] px-5 py-3.5 text-sm sm:text-base font-bold text-white shadow-md shadow-[#5368a4]/20 transition-all hover:bg-[#475b94] hover:shadow-lg hover:shadow-[#5368a4]/30 active:scale-[0.99]"
                 >
                   <span className="truncate">
-                    {t.nextSection}: {nextSection.section_name}
+                    {t(uiMessages.nextSection)}: {nextSection.name}
                   </span>
                   <HugeiconsIcon
                     icon={ArrowRight01Icon}
@@ -425,20 +309,20 @@ export function QuizPlayer({
             >
               <button
                 onClick={handleRestart}
-                className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-bold transition-all active:scale-[0.99] ${nextSection && onNextSection
+                className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 py-3 text-xs sm:text-sm font-bold transition-all active:scale-[0.99] ${nextSection
                   ? "border border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-transparent dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                   : "bg-[#5368a4] text-white shadow-md shadow-[#5368a4]/20 hover:bg-[#475b94]"
                   }`}
               >
                 <HugeiconsIcon icon={RotateRight01Icon} size={18} />
-                <span>{t.retrySection}</span>
+                <span>{t(uiMessages.retrySection)}</span>
               </button>
               <button
                 onClick={onExit}
                 className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-100 px-5 py-3 text-xs sm:text-sm font-bold text-slate-700 transition-all hover:bg-slate-200 active:scale-[0.99] dark:border-transparent dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               >
-                <HugeiconsIcon icon={Home01Icon} size={18} />
-                <span>{t.backHome}</span>
+                <HugeiconsIcon icon={exitIcon} size={18} />
+                <span>{exitLabel}</span>
               </button>
             </div>
           </div>
@@ -497,7 +381,7 @@ export function QuizPlayer({
                   <span
                     key={idx}
                     className="mx-1.5 inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/15 px-3 py-0.5 align-middle text-base sm:text-lg font-black text-emerald-600 shadow-xs transition-all dark:bg-emerald-500/20 dark:text-emerald-300 animate-in zoom-in-95 duration-200"
-                    title={language === "ja" ? "正解" : "Chính xác"}
+                    title={t(uiMessages.correctOption)}
                   >
                     <span className="font-mono text-xs opacity-60">（</span>
                     <HugeiconsIcon
@@ -517,9 +401,7 @@ export function QuizPlayer({
                   key={idx}
                   className="mx-1.5 inline-flex flex-wrap items-center gap-1.5 rounded-xl bg-rose-500/10 px-2.5 py-0.5 align-middle text-base sm:text-lg font-bold shadow-xs transition-all dark:bg-rose-500/20 animate-in zoom-in-95 duration-200"
                   title={
-                    language === "ja"
-                      ? `不正解（正解: ${correctText}）`
-                      : `Chưa đúng (Đáp án: ${correctText})`
+                    t(uiMessages.incorrectOption.id, { answer: correctText })
                   }
                 >
                   <span className="font-mono text-xs opacity-50 text-slate-500 dark:text-zinc-400">（</span>
@@ -541,7 +423,7 @@ export function QuizPlayer({
               <span
                 key={idx}
                 className="group mx-1.5 inline-flex min-w-15 sm:min-w-19 h-8 items-center justify-center rounded-xl border-[#5368a4] bg-[#5368a4]/20 px-2.5 py-0.5 align-middle text-sm sm:text-base font-black text-[#5368a4] shadow-xs select-none transition-color hover:bg-[#5368a4]/15 hover:border-[#5368a4]/80 dark:border-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300 dark:hover:bg-indigo-500/25"
-                title={language === "ja" ? "（ ）に入る選択肢を選んでください" : "Chỗ trống cần điền （ ）"}
+                title={t(uiMessages.blankHint)}
               >
                 <span className="font-mono text-xs sm:text-sm opacity-80">（</span>
                 <span className="mx-1.5 inline-block h-0.5 w-4 sm:w-6 rounded-full bg-[#5368a4]/50 group-hover:bg-[#5368a4] transition-colors dark:bg-indigo-400/50 dark:group-hover:bg-indigo-300"></span>
@@ -595,12 +477,12 @@ export function QuizPlayer({
           <p className="text-xs font-medium leading-relaxed tracking-wide text-slate-400 dark:text-zinc-400">
             {currentQ.sectionInstruction ||
               (currentQ.sectionIndex === 1
-                ? t.section2Instruction
+                ? t(uiMessages.section2Instruction)
                 : currentQ.sectionIndex === 2
-                  ? formatString(t.section3Instruction, {
+                  ? t(uiMessages.section3Instruction.id, {
                     num: currentQ.questionNumber,
                   })
-                  : t.section1Instruction)}
+                  : t(uiMessages.section1Instruction))}
           </p>
         </div>
 
@@ -608,7 +490,7 @@ export function QuizPlayer({
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             onClick={handleAskAI}
-            title={language === "ja" ? "AIで解説" : "Hỏi AI về câu này"}
+            title={t(uiMessages.askAiAboutQuestion)}
             className="flex h-7.5 cursor-pointer items-center gap-1 rounded-full bg-[#5368a4]/10 px-2 text-[#5368a4] transition hover:bg-[#5368a4]/20 active:scale-95 dark:bg-[#5368a4]/25 dark:text-[#93a7e6] dark:hover:bg-[#5368a4]/35"
           >
             <HugeiconsIcon icon={SparklesIcon} size={14} />
@@ -633,15 +515,17 @@ export function QuizPlayer({
                 handleSpeak(clean.replace(/[（\(][\s\u3000]*[）\)]/g, " ... "))
               }
             }}
-            title={t.speakQuestion}
+            title={t(uiMessages.speakQuestion)}
             className="flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-600 transition hover:bg-slate-200 active:scale-95 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700"
           >
             <HugeiconsIcon icon={VolumeHighIcon} size={15} />
           </button>
           <button
             onClick={handleToggleBookmark}
-            title={t.bookmark}
-            className={`flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${bookmarked[currentQ.id]
+            title={t(uiMessages.bookmark)}
+            aria-label={t(uiMessages.bookmark)}
+            aria-pressed={bookmarked.has(currentQ.id)}
+            className={`flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-full transition active:scale-95 ${bookmarked.has(currentQ.id)
               ? "border border-amber-400/40 bg-amber-500/20 text-amber-500 dark:text-amber-400"
               : "bg-slate-100 text-slate-400 hover:bg-slate-200 dark:bg-zinc-800/80 dark:text-zinc-400 dark:hover:bg-zinc-700"
               }`}
@@ -649,7 +533,7 @@ export function QuizPlayer({
             <HugeiconsIcon
               icon={StarIcon}
               size={15}
-              className={bookmarked[currentQ.id] ? "fill-amber-500" : ""}
+              className={bookmarked.has(currentQ.id) ? "fill-amber-500" : ""}
             />
           </button>
         </div>
@@ -662,9 +546,7 @@ export function QuizPlayer({
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[#5368a4]/20 bg-[#5368a4]/10 px-3 py-1 text-xs font-semibold text-[#5368a4] dark:border-[#5368a4]/30 dark:bg-[#5368a4]/25 dark:text-[#a5b4fc]">
               <HugeiconsIcon icon={BookOpen01Icon} size={14} />
               <span>
-                {language === "ja"
-                  ? "言葉の使い方（用法）"
-                  : "Cách dùng từ vựng (用法)"}
+                {t(uiMessages.usageTitle)}
               </span>
             </div>
             <div className="group inline-flex items-center justify-center gap-3 rounded-2xl border border-slate-200/90 bg-linear-to-b from-slate-50 to-white px-6 sm:px-8 py-3 transition-all hover:border-[#5368a4]/40 hover:shadow-md dark:border-zinc-800 dark:from-zinc-900/90 dark:to-zinc-900/50">
@@ -673,7 +555,7 @@ export function QuizPlayer({
               </h2>
               <button
                 onClick={() => handleSpeak(currentQ.word!)}
-                title={t.speakQuestion}
+                title={t(uiMessages.speakQuestion)}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-slate-200/60 text-slate-600 transition hover:bg-[#5368a4]/20 hover:text-[#5368a4] active:scale-95 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-[#5368a4]/30 dark:hover:text-[#93a7e6]"
               >
                 <HugeiconsIcon icon={VolumeHighIcon} size={17} />
@@ -856,13 +738,13 @@ export function QuizPlayer({
             {currentSelected === currentQ.answer ? (
               <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400">
                 <HugeiconsIcon icon={CheckmarkCircle01Icon} size={16} />
-                <span>{t.correctFeedback}</span>
+                <span>{t(uiMessages.correctFeedback)}</span>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400">
                 <HugeiconsIcon icon={CancelCircleIcon} size={16} />
                 <span>
-                  {formatString(t.wrongFeedback, { ans: currentQ.answer })}
+                  {t(uiMessages.wrongFeedback.id, { ans: currentQ.answer })}
                 </span>
               </div>
             )}
@@ -874,7 +756,7 @@ export function QuizPlayer({
                 currentQ.fullSentence
                   ? currentQ.fullSentence.replace(/\[|\]|\*/g, "")
                   : starSentence
-                    ? `${starSentence.before}${starSentence.parts.map((p) => p.text).join("")}${starSentence.after}`
+                    ? `${starSentence.parts.map((p) => p.before + p.text).join("")}${starSentence.after}`
                     : currentQ.word
                       ? (currentQ.options[currentQ.answer] || "").replace(/<\/?u>/g, "")
                       : (currentQ.questionText || "")
@@ -888,7 +770,7 @@ export function QuizPlayer({
             className="flex cursor-pointer items-center gap-1 rounded-lg bg-[#5368a4]/10 px-2 py-1 text-xs font-medium text-[#5368a4] hover:bg-[#5368a4]/15 hover:text-[#45578a] dark:bg-indigo-500/10 dark:text-indigo-400 dark:hover:bg-indigo-500/20"
           >
             <HugeiconsIcon icon={VolumeHighIcon} size={13} />
-            {t.speakSentence}
+            {t(uiMessages.speakSentence)}
           </button>
         </div>
 
@@ -896,8 +778,8 @@ export function QuizPlayer({
         {currentQ.fullSentence ? (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:p-3 dark:border-zinc-800 dark:bg-zinc-900/90">
             <span className="mb-0.5 block text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-              {formatString(t.completeSentence, {
-                order: `Đáp án ${currentQ.answer}`,
+              {t(uiMessages.completeSentence.id, {
+                order: t(uiMessages.answerOption.id, { answer: currentQ.answer }),
               })}
             </span>
             <p className="text-xs sm:text-sm leading-relaxed font-medium text-slate-800 dark:text-zinc-200">
@@ -907,15 +789,15 @@ export function QuizPlayer({
         ) : starSentence && starSentence.parts.length > 0 ? (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:p-3 dark:border-zinc-800 dark:bg-zinc-900/90">
             <span className="mb-0.5 block text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-              {formatString(t.completeSentence, {
+              {t(uiMessages.completeSentence.id, {
                 order: currentQ.orderedSequence?.join(" → ") || "",
               })}
             </span>
             <p className="text-xs sm:text-sm leading-relaxed text-slate-800 dark:text-zinc-200">
-              {starSentence.before}
               {starSentence.parts.map((p, idx) => (
+                <React.Fragment key={idx}>
+                {p.before}
                 <span
-                  key={idx}
                   className={`mx-0.5 inline-block rounded px-1.5 py-0.5 font-semibold ${p.isStar
                     ? "bg-amber-400 font-bold text-black ring-2 ring-amber-300"
                     : "bg-slate-200 text-slate-800 dark:bg-zinc-800 dark:text-zinc-300"
@@ -924,6 +806,7 @@ export function QuizPlayer({
                   {p.isStar && "★ "}
                   {p.text}
                 </span>
+                </React.Fragment>
               ))}
               {starSentence.after}
             </p>
@@ -931,9 +814,7 @@ export function QuizPlayer({
         ) : currentQ.word ? (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:p-3 dark:border-zinc-800 dark:bg-zinc-900/90">
             <span className="mb-0.5 block text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-              {language === "ja"
-                ? `「${currentQ.word}」の適切な使い方：`
-                : `Cách dùng đúng của từ「${currentQ.word}」:`}
+              {t(uiMessages.usageSolution.id, { word: currentQ.word })}
             </span>
             <p className="text-xs sm:text-sm leading-relaxed font-bold text-slate-900 dark:text-zinc-100">
               {renderFormattedOptionText(
@@ -950,11 +831,9 @@ export function QuizPlayer({
         ) : /[（\(][\s\u3000]*[）\)]/.test(currentQ.questionText || "") ? (
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-2.5 sm:p-3 dark:border-zinc-800 dark:bg-zinc-900/90">
             <span className="mb-0.5 block text-[11px] font-semibold text-slate-500 dark:text-zinc-400">
-              {formatString(t.completeSentence, {
+              {t(uiMessages.completeSentence.id, {
                 order:
-                  language === "ja"
-                    ? `選択肢 ${currentQ.answer}`
-                    : `Đáp án ${currentQ.answer}`,
+                  t(uiMessages.answerOption.id, { answer: currentQ.answer }),
               })}
             </span>
             <p className="text-xs sm:text-sm leading-relaxed font-medium text-slate-800 dark:text-zinc-200 whitespace-pre-line">
@@ -979,11 +858,15 @@ export function QuizPlayer({
 
   return (
     <div
+      ref={quizRegion}
       className={`mx-auto flex w-full flex-1 flex-col justify-between pb-3 select-none ${hasPassage
         ? "max-w-md lg:max-w-4xl xl:max-w-5xl"
         : "max-w-md lg:max-w-2xl xl:max-w-3xl"
         }`}
     >
+      <p role="status" className="sr-only">
+        {currentAnswered && (currentSelected === currentQ.answer ? t(uiMessages.correctFeedback) : t(uiMessages.wrongFeedback.id, { ans: currentQ.answer }))}
+      </p>
       {/* Top Header */}
       <header className="px-2 lg:px-3 pt-3 pb-2">
         <div className="flex items-center justify-between">
@@ -991,16 +874,17 @@ export function QuizPlayer({
           <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               onClick={onExit}
-              aria-label={t.backHome}
+              aria-label={exitLabel}
+              title={exitLabel}
               className="flex h-9 w-9 sm:h-10 sm:w-10 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-white/5 dark:bg-[#1e2026] dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
-              <HugeiconsIcon icon={Home01Icon} size={18} />
+              <HugeiconsIcon icon={exitIcon} size={18} />
             </button>
 
             {/* Score Counter */}
             <div className="flex h-9 sm:h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 sm:px-4 py-1 dark:border-white/5 dark:bg-[#1e2026]">
               <span className="text-[11px] font-medium text-slate-400 dark:text-zinc-400">
-                {t.score}
+                {t(uiMessages.score)}
               </span>
               <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-white">
                 {score}
@@ -1037,12 +921,12 @@ export function QuizPlayer({
                   new CustomEvent("open-n2-ai-chat")
                 )
               }
-              title={language === "ja" ? "AI アシスタント" : "AI Trợ Giảng"}
+              title={t(uiMessages.assistantName)}
               className="flex h-9 sm:h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#5368a4]/30 bg-white px-2.5 sm:px-3 text-[#5368a4] shadow-xs transition hover:bg-[#5368a4]/10 active:scale-95 dark:border-white/10 dark:bg-[#1e2026] dark:text-[#93a7e6] dark:hover:bg-zinc-800"
             >
               <HugeiconsIcon icon={AiChat01Icon} size={15} />
               <span className="hidden sm:inline text-xs font-semibold">
-                {language === "ja" ? "AI" : "AI Trợ Giảng"}
+                {t(uiMessages.assistantShortName)}
               </span>
             </button>
           </div>
@@ -1067,13 +951,13 @@ export function QuizPlayer({
               <div className="mb-2.5 flex items-center justify-between border-b border-slate-200 pb-2 dark:border-zinc-800">
                 <span className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#4162bc] dark:text-indigo-400">
                   <HugeiconsIcon icon={BookOpen01Icon} size={15} />
-                  {t.passageTitle}
+                  {t(uiMessages.passageTitle)}
                 </span>
                 <button
                   onClick={() => setShowPassage(!showPassage)}
                   className="lg:hidden cursor-pointer rounded-lg border border-slate-200 bg-slate-100 px-2 py-0.5 text-xs text-slate-600 hover:text-slate-900 dark:border-transparent dark:bg-zinc-800 dark:text-zinc-400 dark:hover:text-white"
                 >
-                  {showPassage ? t.collapsePassage : t.expandPassage}
+                  {showPassage ? t(uiMessages.collapsePassage) : t(uiMessages.expandPassage)}
                 </button>
               </div>
 
@@ -1081,32 +965,23 @@ export function QuizPlayer({
                 className={`space-y-2.5 pr-1 text-xs sm:text-sm leading-relaxed ${showPassage ? "block" : "hidden lg:block"
                   }`}
               >
-                {formattedPassage?.map((paragraph, pIdx) => {
-                  const parts = paragraph.split(/(\s[1-9]\s)/g)
-                  return (
-                    <p key={pIdx}>
-                      {parts.map((part, partIdx) => {
-                        const match = part.match(/^\s([1-9])\s$/)
-                        if (match) {
-                          const num = parseInt(match[1])
-                          const isCurrent = num === currentQ.questionNumber
-                          return (
-                            <span
-                              key={partIdx}
-                              className={`mx-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold transition ${isCurrent
-                                ? "animate-pulse bg-amber-400 font-extrabold text-black ring-2 ring-amber-300"
-                                : "border border-slate-200 bg-slate-100 text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
-                                }`}
-                            >
-                              （ {num} ）
-                            </span>
-                          )
-                        }
-                        return <span key={partIdx}>{part}</span>
-                      })}
-                    </p>
-                  )
-                })}
+                {formattedPassage?.map((parts, paragraphIndex) => (
+                  <p key={paragraphIndex}>
+                    {parts.map((part, partIndex) =>
+                      part.number === null ? <React.Fragment key={partIndex}>{part.text}</React.Fragment> : (
+                        <span
+                          key={partIndex}
+                          className={`mx-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold ${part.number === currentQ.questionNumber
+                            ? "bg-amber-400 text-black ring-2 ring-amber-300"
+                            : "border border-slate-200 bg-slate-100 text-slate-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                          }`}
+                        >
+                          （ {part.text} ）
+                        </span>
+                      )
+                    )}
+                  </p>
+                ))}
               </div>
             </div>
 
@@ -1136,7 +1011,7 @@ export function QuizPlayer({
             className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-40 dark:border-white/5 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700"
           >
             <HugeiconsIcon icon={ArrowLeft01Icon} size={18} />
-            <span>{t.prevQuestion}</span>
+            <span>{t(uiMessages.prevQuestion)}</span>
             <kbd className="hidden lg:inline ml-1 font-mono text-[10px] text-slate-400 dark:text-zinc-500">
               ←
             </kbd>
@@ -1145,7 +1020,7 @@ export function QuizPlayer({
           {/* Sound Toggle */}
           <button
             onClick={handleToggleSound}
-            title={soundActive ? t.soundTooltipOn : t.soundTooltipOff}
+            title={soundActive ? t(uiMessages.soundTooltipOn) : t(uiMessages.soundTooltipOff)}
             className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-50 dark:border-white/5 dark:bg-zinc-800/80 dark:text-zinc-300 dark:hover:bg-zinc-700"
           >
             <HugeiconsIcon
@@ -1160,8 +1035,8 @@ export function QuizPlayer({
           >
             <span>
               {currentIndex === totalQuestions - 1
-                ? t.viewResult
-                : t.nextQuestion}
+                ? t(uiMessages.viewResult)
+                : t(uiMessages.nextQuestion)}
             </span>
             <kbd className="hidden lg:inline ml-1 font-mono text-[10px] text-white/70">
               Enter ↵

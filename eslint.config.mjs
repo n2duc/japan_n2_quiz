@@ -10,6 +10,10 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    "src-tauri/target/**",
+    "src-tauri/gen/**",
+    "lib/chapter-search-index.ts",
+    "locales/*/messages.ts",
     "build/**",
     "next-env.d.ts",
   ]),

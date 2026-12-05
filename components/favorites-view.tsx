@@ -14,8 +14,10 @@ import {
   ArrowUp01Icon,
 } from "@hugeicons/core-free-icons"
 import { QuizQuestionItem } from "@/lib/types"
-import { useLanguage } from "@/lib/i18n"
+import { useLingui } from "@lingui/react"
+import { uiMessages } from "@/lib/i18n/ui-messages"
 import { sounds } from "@/lib/sound"
+import { buildOrderedSentence, splitPassage } from "@/lib/question-format.mjs"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -54,9 +56,9 @@ export function FavoritesView({
   onExploreGrammar,
   onExploreExams,
 }: FavoritesViewProps) {
-  const { t, formatString, language } = useLanguage()
+  const { _: t } = useLingui()
 
-  const [activeFilter, setActiveFilter] = useState<"all" | "grammar" | "exam">(
+  const [activeFilter, setActiveFilter] = useState<"all" | "grammar" | "exam" | "custom">(
     "all"
   )
   const [searchQuery, setSearchQuery] = useState("")
@@ -73,7 +75,7 @@ export function FavoritesView({
   }
 
   const grammarCount = useMemo(
-    () => questions.filter((q) => q.category !== "exam").length,
+    () => questions.filter((q) => !q.category || q.category === "grammar").length,
     [questions]
   )
   const examCount = useMemo(
@@ -81,11 +83,12 @@ export function FavoritesView({
     [questions]
   )
 
+  const customCount = questions.filter((q) => q.category === "custom").length
+
   const filteredQuestions = useMemo(() => {
     return questions.filter((q) => {
       // 1. Filter by category
-      if (activeFilter === "grammar" && q.category === "exam") return false
-      if (activeFilter === "exam" && q.category !== "exam") return false
+      if (activeFilter !== "all" && activeFilter !== (q.category ?? "grammar")) return false
 
       // 2. Search query filter
       if (searchQuery.trim()) {
@@ -185,10 +188,10 @@ export function FavoritesView({
           <HugeiconsIcon icon={StarIcon} size={32} className="fill-amber-500" />
         </div>
         <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100">
-          {t.noFavoritesTitle}
+          {t(uiMessages.noFavoritesTitle)}
         </h3>
         <p className="mx-auto mt-2 max-w-md text-xs sm:text-sm text-slate-400 dark:text-slate-400">
-          {t.noFavoritesDesc}
+          {t(uiMessages.noFavoritesDesc)}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
@@ -197,14 +200,14 @@ export function FavoritesView({
             className="flex cursor-pointer items-center gap-2 rounded-xl bg-[#5368a4] px-4 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-[#475b94] active:scale-95"
           >
             <HugeiconsIcon icon={BookOpen01Icon} size={16} />
-            <span>{t.exploreGrammarBtn}</span>
+            <span>{t(uiMessages.exploreGrammarBtn)}</span>
           </button>
           <button
             onClick={onExploreExams}
             className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-white/10 dark:bg-[#202234] dark:text-slate-200 dark:hover:bg-[#282a40]"
           >
             <HugeiconsIcon icon={CheckmarkBadge01Icon} size={16} />
-            <span>{t.exploreExamsBtn}</span>
+            <span>{t(uiMessages.exploreExamsBtn)}</span>
           </button>
         </div>
       </div>
@@ -224,7 +227,7 @@ export function FavoritesView({
           />
           <input
             type="text"
-            placeholder={t.searchFavoritesPlaceholder}
+            placeholder={t(uiMessages.searchFavoritesPlaceholder)}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-2xl bg-white py-2.5 lg:py-3 pr-4 pl-10 text-sm lg:text-base text-slate-800 placeholder-slate-400 transition focus:outline-none dark:bg-[#181926] dark:text-slate-100 dark:placeholder-slate-500"
@@ -234,7 +237,7 @@ export function FavoritesView({
               onClick={() => setSearchQuery("")}
               className="absolute top-1/2 right-3.5 -translate-y-1/2 cursor-pointer text-xs font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
             >
-              {t.clear}
+              {t(uiMessages.clear)}
             </button>
           )}
         </div>
@@ -243,6 +246,7 @@ export function FavoritesView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto pb-1">
             <button
+              aria-pressed={activeFilter === "all"}
               onClick={() => setActiveFilter("all")}
               className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs lg:text-sm font-semibold whitespace-nowrap transition ${
                 activeFilter === "all"
@@ -250,10 +254,11 @@ export function FavoritesView({
                   : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-[#181926] dark:text-slate-300 dark:hover:bg-[#202234]"
               }`}
             >
-              {t.filterAllFavorites} ({questions.length})
+              {t(uiMessages.filterAllFavorites)} ({questions.length})
             </button>
 
             <button
+              aria-pressed={activeFilter === "grammar"}
               onClick={() => setActiveFilter("grammar")}
               className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs lg:text-sm font-semibold whitespace-nowrap transition ${
                 activeFilter === "grammar"
@@ -261,10 +266,11 @@ export function FavoritesView({
                   : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-[#181926] dark:text-slate-300 dark:hover:bg-[#202234]"
               }`}
             >
-              {t.filterGrammarFavorites} ({grammarCount})
+              {t(uiMessages.filterGrammarFavorites)} ({grammarCount})
             </button>
 
             <button
+              aria-pressed={activeFilter === "exam"}
               onClick={() => setActiveFilter("exam")}
               className={`cursor-pointer rounded-xl px-3 py-1.5 text-xs lg:text-sm font-semibold whitespace-nowrap transition ${
                 activeFilter === "exam"
@@ -272,8 +278,15 @@ export function FavoritesView({
                   : "bg-white text-slate-600 hover:bg-slate-100 dark:bg-[#181926] dark:text-slate-300 dark:hover:bg-[#202234]"
               }`}
             >
-              {t.filterExamFavorites} ({examCount})
+              {t(uiMessages.filterExamFavorites)} ({examCount})
             </button>
+            {customCount > 0 && (
+              <button type="button" aria-pressed={activeFilter === "custom"} onClick={() => setActiveFilter("custom")}
+                className={`whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold lg:text-sm ${activeFilter === "custom"
+                  ? "bg-[#5368a4] text-white" : "bg-white text-slate-600 dark:bg-[#181926] dark:text-slate-300"}`}>
+                {t(uiMessages.pdfSource)} ({customCount})
+              </button>
+            )}
           </div>
 
           {/* Clear all bookmarks button */}
@@ -285,21 +298,21 @@ export function FavoritesView({
                   className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:bg-[#181926] dark:text-rose-400 dark:hover:bg-rose-950/30"
                 >
                   <HugeiconsIcon icon={Delete02Icon} size={14} />
-                  <span>{t.clearAllFavorites}</span>
+                  <span>{t(uiMessages.clearAllFavorites)}</span>
                 </button>
               }
             />
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>
-                  {t.clearAllFavoritesConfirmTitle}
+                  {t(uiMessages.clearAllFavoritesConfirmTitle)}
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  {t.clearAllFavoritesConfirmDesc}
+                  {t(uiMessages.clearAllFavoritesConfirmDesc)}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel size="lg">{t.cancel}</AlertDialogCancel>
+                <AlertDialogCancel size="lg">{t(uiMessages.cancel)}</AlertDialogCancel>
                 <AlertDialogAction
                   size="lg"
                   onClick={() => {
@@ -308,7 +321,7 @@ export function FavoritesView({
                   }}
                   className="bg-rose-600 text-white hover:bg-rose-700"
                 >
-                  {t.clearAllFavorites}
+                  {t(uiMessages.clearAllFavorites)}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -319,9 +332,7 @@ export function FavoritesView({
       {/* Global Questions Count & Practice Header */}
       <div className="flex items-center justify-between px-1">
         <h3 className="text-sm lg:text-base font-bold tracking-tight text-slate-700 dark:text-slate-300">
-          {language === "ja"
-            ? `保存済み問題一覧 (${filteredQuestions.length}問 · ${groupedQuestions.length}項目)`
-            : `Danh sách câu hỏi đã lưu (${filteredQuestions.length} câu · ${groupedQuestions.length} đề/bài)`}
+          {t(uiMessages.savedQuestionList.id, { count: filteredQuestions.length, groups: groupedQuestions.length })}
         </h3>
 
         {filteredQuestions.length > 0 && (
@@ -331,9 +342,7 @@ export function FavoritesView({
           >
             <HugeiconsIcon icon={PlayIcon} size={14} />
             <span>
-              {language === "ja"
-                ? `すべて練習 (${filteredQuestions.length})`
-                : `Luyện tất cả (${filteredQuestions.length})`}
+              {t(uiMessages.practiceSavedQuestions.id, { count: filteredQuestions.length })}
             </span>
           </button>
         )}
@@ -343,16 +352,14 @@ export function FavoritesView({
       {filteredQuestions.length === 0 && (
         <div className="rounded-2xl border border-dashed border-slate-200 bg-white/50 p-8 text-center dark:border-white/10 dark:bg-[#181926]/50">
           <p className="text-xs sm:text-sm text-slate-400 dark:text-slate-400">
-            {language === "ja"
-              ? "条件に一致するお気に入り問題が見つかりませんでした。"
-              : "Không tìm thấy câu hỏi yêu thích nào phù hợp với bộ lọc."}
+            {t(uiMessages.noFavoriteMatches)}
           </p>
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
               className="mt-3 inline-flex cursor-pointer items-center gap-1 rounded-xl bg-slate-200/80 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-300 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20"
             >
-              {t.clear}
+              {t(uiMessages.clear)}
             </button>
           )}
         </div>
@@ -378,7 +385,7 @@ export function FavoritesView({
                         : "bg-slate-100 text-[#5368a4] dark:bg-white/10 dark:text-[#8ea2db]"
                     }`}
                   >
-                    {isExam ? "JLPT N2" : `Chapter ${group.chapterId}`}
+                    {group.category === "custom" ? t(uiMessages.pdfSource) : isExam ? "JLPT N2" : `Chapter ${group.chapterId}`}
                   </span>
 
                   <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
@@ -387,7 +394,7 @@ export function FavoritesView({
 
                   <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
                     ({group.questions.length}{" "}
-                    {language === "ja" ? "問" : "câu"})
+                    {t(uiMessages.questionsUnit)})
                   </span>
                 </div>
 
@@ -398,7 +405,7 @@ export function FavoritesView({
                 >
                   <HugeiconsIcon icon={PlayIcon} size={13} />
                   <span>
-                    {formatString(t.practiceGroupFavorites, {
+                    {t(uiMessages.practiceGroupFavorites.id, {
                       count: group.questions.length,
                     })}
                   </span>
@@ -419,7 +426,7 @@ export function FavoritesView({
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2">
                           <span className="font-mono text-xs font-bold text-slate-500 dark:text-slate-400">
-                            Câu {q.questionNumber}
+                            {t(uiMessages.questionNumber.id, { number: q.questionNumber })}
                           </span>
                           {q.sectionName && q.sectionName !== group.chapterName && (
                             <>
@@ -437,9 +444,7 @@ export function FavoritesView({
                         <button
                           onClick={() => onToggleBookmark(q.id)}
                           title={
-                            language === "ja"
-                              ? "お気に入りから削除"
-                              : "Bỏ lưu câu hỏi này"
+                            t(uiMessages.removeFavorite)
                           }
                           className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-amber-500 transition hover:bg-amber-50 active:scale-95 dark:hover:bg-amber-950/30"
                         >
@@ -460,7 +465,7 @@ export function FavoritesView({
                       {isExpanded && (
                         <div className="mt-3 space-y-2 rounded-xl bg-slate-50/90 p-3.5 dark:bg-[#12131d]/90 animate-in duration-200 fade-in">
                           <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-400 dark:text-slate-400">
-                            <span>{t.correctAnswerLabel}:</span>
+                            <span>{t(uiMessages.correctAnswerLabel)}:</span>
                             <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-emerald-600 font-bold dark:text-emerald-400">
                               #{q.answer}
                             </span>
@@ -503,14 +508,20 @@ export function FavoritesView({
                             })}
                           </div>
 
-                          {q.fullSentence && (
-                            <div className="mt-2 rounded-lg bg-white/70 p-2 text-xs text-slate-600 dark:bg-[#1a1c26]/70 dark:text-slate-300">
-                              <span className="font-semibold text-slate-400">
-                                {language === "ja" ? "完成文: " : "Câu hoàn chỉnh: "}
-                              </span>
-                              {q.fullSentence}
-                            </div>
+                          {q.context && (
+                            <details className="mt-2 rounded-lg bg-white/70 p-2 text-sm dark:bg-[#1a1c26]/70">
+                              <summary className="cursor-pointer font-semibold">{t(uiMessages.passageTitle)}</summary>
+                              <p className="mt-2 whitespace-pre-line">
+                                {splitPassage(q.context).map((part, index) =>
+                                  part.number === q.questionNumber
+                                    ? <mark key={index} className="rounded bg-amber-200 px-1 text-amber-950">（{part.text}）</mark>
+                                    : <span key={index}>{part.number === null ? part.text : `（${part.text}）`}</span>
+                                )}
+                              </p>
+                            </details>
                           )}
+                          <OrderedAnswer question={q} />
+
                         </div>
                       )}
 
@@ -522,7 +533,7 @@ export function FavoritesView({
                             onClick={() =>
                               handleSpeak(q.questionText || q.word || "")
                             }
-                            title={t.speakQuestion}
+                            title={t(uiMessages.speakQuestion)}
                             className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-slate-100 text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 active:scale-95 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
                           >
                             <HugeiconsIcon icon={VolumeHighIcon} size={16} />
@@ -533,7 +544,7 @@ export function FavoritesView({
                             onClick={() => toggleOptions(q.id)}
                             className="flex h-8 cursor-pointer items-center gap-1 rounded-xl bg-slate-100 px-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-200 hover:text-slate-900 active:scale-95 dark:bg-white/5 dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
                           >
-                            <span>{isExpanded ? t.hideOptions : t.showOptions}</span>
+                            <span>{isExpanded ? t(uiMessages.hideOptions) : t(uiMessages.showOptions)}</span>
                             <HugeiconsIcon
                               icon={isExpanded ? ArrowUp01Icon : ArrowDown01Icon}
                               size={14}
@@ -547,7 +558,7 @@ export function FavoritesView({
                           className="flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#5368a4] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#475b94] active:scale-95"
                         >
                           <HugeiconsIcon icon={PlayIcon} size={14} />
-                          <span>{t.practiceThisQuestion}</span>
+                          <span>{t(uiMessages.practiceThisQuestion)}</span>
                         </button>
                       </div>
                     </div>
@@ -558,6 +569,23 @@ export function FavoritesView({
           )
         })}
       </div>
+    </div>
+  )
+}
+
+
+function OrderedAnswer({ question }: { question: QuizQuestionItem }) {
+  const { _: t } = useLingui()
+  const sentence = question.orderedSequence
+    ? buildOrderedSentence(question.questionText, question.options, question.orderedSequence)
+    : null
+  if (!question.fullSentence && !sentence) return null
+  return (
+    <div className="mt-2 rounded-lg bg-white/70 p-2 text-sm text-slate-700 dark:bg-[#1a1c26]/70 dark:text-slate-300">
+      <p className="mb-1 text-xs font-semibold">
+        {t(uiMessages.completeSentence.id, { order: question.orderedSequence?.join(" → ") ?? question.answer })}
+      </p>
+      {question.fullSentence ?? (sentence && sentence.parts.map((part) => part.before + part.text).join("") + sentence.after)}
     </div>
   )
 }

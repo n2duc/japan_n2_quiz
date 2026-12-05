@@ -807,6 +807,7 @@
             "3": "プレッシャーは",
             "4": "「もし、またミスをしたら」"
           },
+          "ordered_sequence": [1, 4, 2, 3],
           "answer": 2,
           "options_vi": {
             "1": "nếu đối với",
@@ -826,21 +827,22 @@
           "question_number": 46,
           "question_text": "「これは地元ではよく知られた料理で、このすっぱさがおいしい。ただ、_____ _____ ★ _____増えていることだね。」と田中さんは語る。",
           "options": {
-            "1": "なんという",
+            "1": "なんていう",
             "2": "残念なのは",
             "3": "若者が最近",
             "4": "すっぱいのが苦手だ"
           },
+          "ordered_sequence": [2, 4, 1, 3],
           "answer": 1,
           "options_vi": {
-            "1": "gọi là",
+            "1": "nói rằng (なんていう)",
             "2": "điều đáng tiếc là (ただ、残念なのは最近若い人がすっぱいのが苦手だ)",
             "3": "giới trẻ gần đây",
             "4": "ghét vị chua"
           },
           "answer_detail": "2",
           "options_vi_detail": {
-            "1": "gọi là",
+            "1": "nói rằng (なんていう)",
             "2": "điều đáng tiếc là (残念なのは)",
             "3": "giới trẻ gần đây",
             "4": "ghét vị chua"
@@ -855,6 +857,7 @@
             "3": "買ってくれたのかと",
             "4": "思うと"
           },
+          "ordered_sequence": [2, 3, 4, 1],
           "answer": 4,
           "options_vi": {
             "1": "chỉ thế thôi",
@@ -879,6 +882,7 @@
             "3": "やらせて",
             "4": "と思うことは"
           },
+          "ordered_sequence": [1, 4, 3, 2],
           "answer": 3,
           "options_vi": {
             "1": "muốn làm",
@@ -903,6 +907,7 @@
             "3": "があって",
             "4": "信頼"
           },
+          "ordered_sequence": [2, 4, 3, 1],
           "answer": 3,
           "options_vi": {
             "1": "lần đầu tiên",

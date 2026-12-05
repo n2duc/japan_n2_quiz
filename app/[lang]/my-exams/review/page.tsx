@@ -6,7 +6,7 @@ import { CustomExamReview } from "@/components/custom-exam-review"
 
 function ReviewContent() {
   const id = useSearchParams().get("id") ?? ""
-  return <CustomExamReview id={id} />
+  return <CustomExamReview key={id} id={id} />
 }
 
 export default function ReviewPage() {

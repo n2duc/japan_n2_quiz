@@ -1,22 +1,21 @@
 "use client"
 
-import React, { useEffect, useState, useRef } from "react"
+import React, { useSyncExternalStore, useState, useRef } from "react"
 import { flushSync } from "react-dom"
 import { useTheme } from "next-themes"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { Sun01Icon, Moon02Icon } from "@hugeicons/core-free-icons"
-import { useLanguage } from "@/lib/i18n"
+import { useLingui } from "@lingui/react"
+import { uiMessages } from "@/lib/i18n/ui-messages"
+
+const subscribe = () => () => {}
 
 export function ThemeToggle({ className }: { className?: string }) {
   const { resolvedTheme, setTheme } = useTheme()
-  const { t } = useLanguage()
-  const [mounted, setMounted] = useState(false)
+  const { _: t } = useLingui()
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false)
   const [isAnimating, setIsAnimating] = useState(false)
   const buttonRef = useRef<HTMLButtonElement>(null)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   if (!mounted) {
     return (
@@ -105,8 +104,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       ref={buttonRef}
       type="button"
       onClick={toggleTheme}
-      title={isDark ? t.themeTooltipLight : t.themeTooltipDark}
-      aria-label={isDark ? t.themeTooltipLight : t.themeTooltipDark}
+      title={isDark ? t(uiMessages.themeTooltipLight) : t(uiMessages.themeTooltipDark)}
+      aria-label={isDark ? t(uiMessages.themeTooltipLight) : t(uiMessages.themeTooltipDark)}
       className={
         className ||
         `group relative flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full border transition-all duration-300 active:scale-90 hover:scale-105 ${isDark

@@ -1,123 +1,86 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import {
   getSectionQuestions,
   getChapterAllQuestions,
 } from "@/lib/chapters-data"
-import { Chapter, QuizQuestionItem } from "@/lib/types"
-import { getStoredProgress, ProgressState } from "@/lib/storage"
+import type { Chapter, ChapterSource } from "@/lib/types"
 import { ChapterSectionsView } from "@/components/chapter-sections-view"
-import { QuizPlayer } from "@/components/quiz-player"
-import { useLanguage } from "@/lib/i18n"
+import { useLingui } from "@lingui/react"
+import { uiMessages } from "@/lib/i18n/ui-messages"
+import { useProgress } from "@/hooks/use-progress"
+
+const QuizPlayer = dynamic(() =>
+  import("@/components/quiz-player").then((m) => m.QuizPlayer)
+)
 
 interface ChapterClientPageProps {
   chapter: Chapter
+  source: ChapterSource
   backHref?: string
 }
 
+/** Lets learners launch a complete chapter or an individual section. */
 export function ChapterClientPage({
   chapter,
+  source,
   backHref,
 }: ChapterClientPageProps) {
   const router = useRouter()
-  const { t, formatString, language } = useLanguage()
-  const chapterId = chapter.chapter_id
+  const { _: t, i18n } = useLingui()
+  const language = i18n.locale
+  const progress = useProgress()
+  const [active, setActive] = useState<number | "all" | null>(null)
 
-  const [activeQuizQuestions, setActiveQuizQuestions] = useState<
-    QuizQuestionItem[] | null
-  >(null)
-  const [quizTitle, setQuizTitle] = useState("")
-  const [quizSubtitle, setQuizSubtitle] = useState<string | undefined>()
-  const [activeSectionIndex, setActiveSectionIndex] = useState<
-    number | undefined
-  >()
-  const [progress, setProgress] = useState<ProgressState>({
-    answeredCount: 0,
-    correctCount: 0,
-    totalScore: 0,
-    streak: 0,
-    bestStreak: 0,
-    wrongQuestionIds: [],
-    bookmarkedQuestionIds: [],
-    sectionProgress: {},
-  })
-
-  const refreshProgress = () => {
-    setProgress(getStoredProgress())
-  }
-
-  useEffect(() => {
-    refreshProgress()
-  }, [])
-
-  const handleSelectSection = (cId: number | string, sIdx: number) => {
-    const list = getSectionQuestions(cId, sIdx)
-    const sec = chapter.sections[sIdx]
-    setQuizTitle(
-      `${chapter.chapter_name} • ${sec?.section_name || `Section ${sIdx + 1}`}`
-    )
-    setQuizSubtitle(
-      chapter.category === "exam"
-        ? chapter.subtitle || "JLPT N2"
-        : `Chapter ${cId}`
-    )
-    setActiveSectionIndex(sIdx)
-    setActiveQuizQuestions(list)
-  }
-
-  const handleSelectChapterAll = (cId: number | string) => {
-    const list = getChapterAllQuestions(cId)
-    if (chapter.category === "exam") {
-      setQuizTitle(`${chapter.chapter_name} • ${chapter.subtitle || ""}`)
-      setQuizSubtitle(
-        `${chapter.sections.length} phần thi • ${list.length} câu hỏi`
-      )
-    } else {
-      setQuizTitle(
-        formatString(t.chapterQuizTitle, {
-          chapterId: cId,
-          chapterName: chapter.chapter_name,
-        })
-      )
-      setQuizSubtitle(t.all3Sections)
-    }
-    setActiveSectionIndex(undefined)
-    setActiveQuizQuestions(list)
-  }
-
-  const handleExitQuiz = () => {
-    setActiveQuizQuestions(null)
-    refreshProgress()
-  }
-
-  if (activeQuizQuestions && activeQuizQuestions.length > 0) {
+  if (active !== null) {
+    const section =
+      typeof active === "number" ? chapter.sections[active] : undefined
+    const questions =
+      typeof active === "number"
+        ? getSectionQuestions(chapter, active)
+        : getChapterAllQuestions(chapter)
+    const nextIndex =
+      typeof active === "number" ? active + 1 : chapter.sections.length
+    const next = chapter.sections[nextIndex]
     return (
-      <main className="flex h-dvh max-h-dvh w-full flex-col items-center justify-between overflow-y-auto bg-[#f6f8fc] p-2.5 sm:p-4 lg:p-8 text-slate-800 transition-colors duration-150 dark:bg-[#0f111a] dark:text-slate-100">
+      <main className="flex h-dvh max-h-dvh w-full flex-col items-center justify-between overflow-y-auto bg-[#f6f8fc] p-2.5 text-slate-800 sm:p-4 lg:p-8 dark:bg-[#0f111a] dark:text-slate-100">
         <QuizPlayer
-          key={`quiz-${chapterId}-${activeSectionIndex ?? "all"}`}
-          questions={activeQuizQuestions}
-          title={quizTitle}
-          subtitle={quizSubtitle}
-          onExit={handleExitQuiz}
-          chapterId={chapterId}
-          sectionIndex={activeSectionIndex}
-          onNextSection={(cId, nextIdx) => handleSelectSection(cId, nextIdx)}
+          key={active}
+          questions={questions}
+          title={
+            section
+              ? `${chapter.chapter_name} • ${section.section_name}`
+              : chapter.chapter_name
+          }
+          subtitle={t(uiMessages.allQuestionsSubtitle.id, {
+            count: questions.length,
+          })}
+          trackSections
+          exitTo="sections"
+          onExit={() => setActive(null)}
+          nextSection={
+            next
+              ? { name: next.section_name, start: () => setActive(nextIndex) }
+              : undefined
+          }
         />
       </main>
     )
   }
 
   return (
-    <main className="min-h-screen bg-[#f6f8fc] pb-12 text-slate-800 transition-colors duration-150 dark:bg-[#0f111a] dark:text-slate-100">
+    <main className="min-h-screen bg-[#f6f8fc] pb-12 text-slate-800 dark:bg-[#0f111a] dark:text-slate-100">
       <ChapterSectionsView
+        key={chapter.chapter_id}
         chapter={chapter}
+        source={source}
         progress={progress}
-        onBack={() => router.push(backHref ?? `/${language}`)}
-        onSelectSection={handleSelectSection}
-        onSelectChapterAll={handleSelectChapterAll}
-        onSwitchChapter={(newId) => router.push(`/${language}/chapter/${newId}`)}
+        onBack={() => router.push(backHref ?? `/${language}/`)}
+        onSelectSection={(_, index) => setActive(index)}
+        onSelectChapterAll={() => setActive("all")}
       />
     </main>
   )

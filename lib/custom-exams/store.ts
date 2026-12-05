@@ -1,4 +1,13 @@
-import type { Chapter } from "@/lib/types"
+import type { Chapter } from "../types.ts"
+import { validateChapter } from "../chapter-validation.mjs"
+import {
+  getStoredProgress,
+  mergeRestoredProgress,
+  parseChapterProgress,
+  remapChapterProgress,
+  selectChapterProgress,
+  type ChapterProgress,
+} from "../storage.ts"
 
 export interface CustomExamRecord {
   chapter: Chapter
@@ -7,114 +16,264 @@ export interface CustomExamRecord {
   updatedAt: number
 }
 
+type StoredExam = CustomExamRecord & { pendingProgress?: ChapterProgress }
+
+interface BackupEntry {
+  exam: CustomExamRecord
+  progress: ChapterProgress
+}
+
 const DB_NAME = "n2_custom_exams"
 const STORE = "exams"
 const DEVICE_KEY = "n2_device_id"
+const BACKUP_VERSION = 2
+const EXAM_ID = /^custom-[a-z\d_-]{1,80}$/i
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === "undefined") {
-      reject(new Error("IndexedDB không khả dụng"))
+      reject(new Error("IndexedDB unavailable"))
       return
     }
     const req = indexedDB.open(DB_NAME, 1)
-    req.onupgradeneeded = () => {
+    req.onupgradeneeded = () =>
       req.result.createObjectStore(STORE, { keyPath: "chapter.chapter_id" })
-    }
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)
+    req.onblocked = () => reject(new Error("IndexedDB upgrade blocked"))
   })
 }
 
-async function run<T>(
+async function transaction<T>(
   mode: IDBTransactionMode,
-  fn: (store: IDBObjectStore) => IDBRequest<T>
+  prepare: (store: IDBObjectStore, complete: (value: T) => void) => void
 ): Promise<T> {
   const db = await openDb()
   try {
     return await new Promise<T>((resolve, reject) => {
-      const req = fn(db.transaction(STORE, mode).objectStore(STORE))
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => reject(req.error)
+      const tx = db.transaction(STORE, mode)
+      let result: T
+      tx.oncomplete = () => resolve(result)
+      tx.onabort = () => reject(tx.error ?? new Error("Transaction aborted"))
+      try {
+        prepare(tx.objectStore(STORE), (value) => {
+          result = value
+        })
+      } catch (error) {
+        tx.abort()
+        reject(error)
+      }
     })
   } finally {
     db.close()
   }
 }
 
-export async function listCustomExams(): Promise<CustomExamRecord[]> {
-  const all = await run<CustomExamRecord[]>("readonly", (s) => s.getAll())
-  return all.sort((a, b) => b.createdAt - a.createdAt)
+function run<T>(
+  mode: IDBTransactionMode,
+  prepare: (store: IDBObjectStore) => IDBRequest<T>
+): Promise<T> {
+  return transaction(mode, (store, complete) => {
+    const request = prepare(store)
+    request.onsuccess = () => complete(request.result)
+  })
 }
 
+function date(value: unknown): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0
+    ? value
+    : Date.now()
+}
+
+function parseRecord(input: unknown): CustomExamRecord | null {
+  if (!input || typeof input !== "object") return null
+  const record = input as Partial<CustomExamRecord>
+  const chapter = record.chapter
+  if (
+    !chapter ||
+    typeof chapter.chapter_id !== "string" ||
+    !EXAM_ID.test(chapter.chapter_id) ||
+    validateChapter(chapter).length
+  )
+    return null
+  if (
+    record.warnings !== undefined &&
+    (!Array.isArray(record.warnings) ||
+      !record.warnings.every((warning) => typeof warning === "string"))
+  )
+    return null
+  return {
+    chapter,
+    warnings: record.warnings ?? [],
+    createdAt: date(record.createdAt),
+    updatedAt: date(record.updatedAt),
+  }
+}
+
+async function applyPendingProgress(exams: StoredExam[]) {
+  const pending = exams.filter((exam) => Boolean(exam.pendingProgress))
+  if (
+    !pending.length ||
+    !mergeRestoredProgress(
+      pending.flatMap((exam) => exam.pendingProgress ?? [])
+    )
+  )
+    return
+  await transaction<void>("readwrite", (store, complete) => {
+    for (const exam of pending) {
+      const request = store.get(exam.chapter.chapter_id)
+      request.onsuccess = () => {
+        const latest = request.result as StoredExam | undefined
+        if (latest?.pendingProgress) {
+          const clean = { ...latest }
+          delete clean.pendingProgress
+          store.put(clean)
+        }
+      }
+    }
+    complete()
+  })
+}
+
+/** Lists validated exams, ordered by creation time. */
+export async function listCustomExams(): Promise<CustomExamRecord[]> {
+  const all = await run<StoredExam[]>("readonly", (store) => store.getAll())
+  await applyPendingProgress(all)
+  return all
+    .flatMap((record) => parseRecord(record) ?? [])
+    .sort((a, b) => b.createdAt - a.createdAt)
+}
+
+/** Looks up a single exam and applies any progress included with its restore. */
 export async function getCustomExam(
   id: string
 ): Promise<CustomExamRecord | undefined> {
-  return run<CustomExamRecord | undefined>("readonly", (s) => s.get(id))
+  const record = await run<StoredExam | undefined>("readonly", (store) =>
+    store.get(id)
+  )
+  if (!record) return undefined
+  await applyPendingProgress([record])
+  return parseRecord(record) ?? undefined
 }
 
+/** Writes a validated exam and resolves after IndexedDB commits the write. */
 export async function saveCustomExam(record: CustomExamRecord): Promise<void> {
-  await run("readwrite", (s) => s.put(record))
+  if (!parseRecord(record)) throw new Error("Invalid exam record")
+  await transaction<void>("readwrite", (store, complete) => {
+    const request = store.get(record.chapter.chapter_id)
+    request.onsuccess = () => {
+      const existing = request.result as StoredExam | undefined
+      store.put(
+        existing?.pendingProgress
+          ? { ...record, pendingProgress: existing.pendingProgress }
+          : record
+      )
+    }
+    complete()
+  })
 }
 
+/** Deletes an exam after the transaction commits. */
 export async function deleteCustomExam(id: string): Promise<void> {
-  await run("readwrite", (s) => s.delete(id))
+  await run("readwrite", (store) => store.delete(id))
 }
 
+function randomId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+    ""
+  )
+}
+
+/** Returns the identifier sent to the configured import API. */
 export function getDeviceId(): string {
   try {
-    let id = localStorage.getItem(DEVICE_KEY)
-    if (!id) {
-      id = crypto.randomUUID()
-      localStorage.setItem(DEVICE_KEY, id)
-    }
+    const existing = localStorage.getItem(DEVICE_KEY)
+    if (existing) return existing
+    const id = randomId()
+    localStorage.setItem(DEVICE_KEY, id)
     return id
   } catch {
     return "anonymous"
   }
 }
 
-/** Tạo chapter_id duy nhất cho đề mới. */
-export function makeExamId(existing: string[] = []) {
-  let id: string
-  do {
-    id = `custom-${crypto.randomUUID().slice(0, 8)}`
-  } while (existing.includes(id))
-  return id
+/** Creates a unique exam identifier without requiring the UUID secure-context API. */
+export function makeExamId(): string {
+  return `custom-${randomId()}`
 }
 
+/** Exports exams and their progress in the versioned backup format. */
 export async function exportAllExams(): Promise<string> {
-  return JSON.stringify(await listCustomExams())
+  const exams = await listCustomExams()
+  const progress = getStoredProgress()
+  const entries: BackupEntry[] = exams.map((exam) => ({
+    exam,
+    progress: selectChapterProgress(progress, exam.chapter.chapter_id),
+  }))
+  return JSON.stringify({ version: BACKUP_VERSION, entries })
 }
 
-export async function importExamsFromJson(text: string): Promise<number> {
+/** Restores valid records together, retaining existing exams and their keys. */
+export async function importExamsFromJson(
+  text: string
+): Promise<{ imported: number; skipped: number }> {
   const parsed: unknown = JSON.parse(text)
-  if (!Array.isArray(parsed)) throw new Error("File backup không hợp lệ")
-  const existing = (await listCustomExams()).map((e) => String(e.chapter.chapter_id))
-  let count = 0
-  for (const item of parsed as CustomExamRecord[]) {
-    const ch = item?.chapter
-    if (
-      !ch ||
-      typeof ch.chapter_name !== "string" ||
-      !Array.isArray(ch.sections) ||
-      !String(ch.chapter_id).startsWith("custom-")
-    ) {
-      continue
+  const legacy = Array.isArray(parsed)
+  const envelope =
+    parsed && typeof parsed === "object"
+      ? (parsed as { version?: unknown; entries?: unknown })
+      : {}
+  const entries: unknown[] = legacy
+    ? parsed
+    : envelope.version === BACKUP_VERSION && Array.isArray(envelope.entries)
+      ? envelope.entries
+      : (() => {
+          throw new Error("Unsupported backup format")
+        })()
+
+  const valid = entries.flatMap((item) => {
+    const entry =
+      item && typeof item === "object" ? (item as Partial<BackupEntry>) : {}
+    const exam = parseRecord(legacy ? item : entry.exam)
+    return exam
+      ? [
+          {
+            exam,
+            progress: legacy ? undefined : parseChapterProgress(entry.progress),
+          },
+        ]
+      : []
+  })
+  const restored = await transaction<StoredExam[]>(
+    "readwrite",
+    (store, complete) => {
+      const request = store.getAllKeys()
+      request.onsuccess = () => {
+        const ids = new Set(request.result.map(String))
+        const records: StoredExam[] = valid.map(({ exam, progress }) => {
+          const from = String(exam.chapter.chapter_id)
+          let id = from
+          while (ids.has(id)) id = makeExamId()
+          ids.add(id)
+          const record: StoredExam = {
+            ...exam,
+            chapter: { ...exam.chapter, chapter_id: id },
+            updatedAt: Date.now(),
+            ...(progress && {
+              pendingProgress: remapChapterProgress(progress, from, id),
+            }),
+          }
+          store.add(record)
+          return record
+        })
+        complete(records)
+      }
     }
-    const id = String(ch.chapter_id)
-    if (existing.includes(id)) {
-      // Không ghi đè đề đang có: đổi sang id mới.
-      ch.chapter_id = makeExamId(existing)
-    }
-    existing.push(String(ch.chapter_id))
-    await saveCustomExam({
-      chapter: ch,
-      warnings: Array.isArray(item.warnings) ? item.warnings : [],
-      createdAt: item.createdAt || Date.now(),
-      updatedAt: Date.now(),
-    })
-    count++
+  )
+  await applyPendingProgress(restored)
+  return {
+    imported: restored.length,
+    skipped: entries.length - restored.length,
   }
-  return count
 }

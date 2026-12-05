@@ -807,6 +807,7 @@
             "3": "来たんだから",
             "4": "ゆっくりして"
           },
+          "ordered_sequence": [3, 1, 4, 2],
           "answer": 1,
           "options_vi": {
             "1": "thêm một chút nữa",
@@ -824,6 +825,7 @@
             "3": "する",
             "4": "すべき"
           },
+          "ordered_sequence": [3, 2, 1, 4],
           "answer": 1,
           "options_vi": {
             "1": "chú ý",
@@ -841,6 +843,7 @@
             "3": "石川さんを尊敬している",
             "4": "そんな様子を全く見せず"
           },
+          "ordered_sequence": [1, 4, 2, 3],
           "answer": 2,
           "options_vi": {
             "1": "dù có chuyện đau khổ",
@@ -858,6 +861,7 @@
             "3": "ずいぶん",
             "4": "になる"
           },
+          "ordered_sequence": [4, 2, 3, 1],
           "answer": 3,
           "options_vi": {
             "1": "dũng khí",
@@ -875,6 +879,7 @@
             "3": "んだったら",
             "4": "続ける"
           },
+          "ordered_sequence": [2, 3, 4, 1],
           "answer": 4,
           "options_vi": {
             "1": "(không nhất thiết phải) ... cũng không",

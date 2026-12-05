@@ -1,5 +1,8 @@
 "use client"
 
+import { useLingui } from "@lingui/react"
+import { uiMessages } from "@/lib/i18n/ui-messages"
+
 import React from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
@@ -25,6 +28,7 @@ export function ChapterCard({
   onSelectSection,
   onSelectChapterAll,
 }: ChapterCardProps) {
+  const { _: t } = useLingui()
   const chapterId = chapter.chapter_id
 
   // Compute total questions and completion
@@ -33,7 +37,6 @@ export function ChapterCard({
     0
   )
 
-  let chapterCorrect = 0
   let sectionsCompletedCount = 0
 
   chapter.sections.forEach((_, sIdx) => {
@@ -41,7 +44,6 @@ export function ChapterCard({
     const p = progress.sectionProgress[key]
     if (p && p.completed) {
       sectionsCompletedCount += 1
-      chapterCorrect += p.score
     }
   })
 
@@ -52,22 +54,22 @@ export function ChapterCard({
   const sectionMeta = [
     {
       title: "問題1 文の文法1",
-      subtitle: "Điền vào chỗ trống （ ）",
-      badge: "Trắc nghiệm",
+      subtitle: t(uiMessages.blankHint),
+      badge: t(uiMessages.multipleChoice),
       icon: CheckmarkCircle01Icon,
       accent: "text-blue-400 bg-blue-500/10 border-blue-500/20",
     },
     {
       title: "問題2 文の文法2",
-      subtitle: "Sắp xếp thứ tự tìm vị trí ★",
-      badge: "Ngôi sao ★",
+      subtitle: t(uiMessages.wordOrder),
+      badge: t(uiMessages.starQuestion),
       icon: StarIcon,
       accent: "text-amber-400 bg-amber-500/10 border-amber-500/20",
     },
     {
       title: "問題3 文章の文法",
-      subtitle: "Ngữ pháp theo đoạn văn",
-      badge: "Đoạn văn",
+      subtitle: t(uiMessages.passageGrammar),
+      badge: t(uiMessages.passageTitle),
       icon: BookOpen01Icon,
       accent: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
     },
@@ -84,20 +86,20 @@ export function ChapterCard({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-xl font-bold tracking-wide text-white">
-                Chapter {chapterId} • {chapter.chapter_name}
+                {t(uiMessages.chapterCardTitle.id, { id: chapterId, name: chapter.chapter_name })}
               </h3>
               {isAllCompleted && (
                 <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400">
                   <HugeiconsIcon icon={CheckmarkBadge01Icon} size={13} />
-                  Hoàn thành
+                  {t(uiMessages.completedBadge)}
                 </span>
               )}
             </div>
             <p className="mt-0.5 text-xs text-zinc-400 sm:text-sm">
-              3 Sections • {totalChapterQuestions} câu hỏi ngữ pháp
+              {t(uiMessages.chapterCardStats.id, { sections: chapter.sections.length, count: totalChapterQuestions })}
               {sectionsCompletedCount > 0 && (
                 <span className="ml-1 text-zinc-500">
-                  (Đã làm: {sectionsCompletedCount}/3 phần)
+                  {t(uiMessages.chapterCardProgress.id, { done: sectionsCompletedCount, total: chapter.sections.length })}
                 </span>
               )}
             </p>
@@ -110,7 +112,7 @@ export function ChapterCard({
           className="flex cursor-pointer items-center gap-1.5 self-start rounded-xl border border-white/5 bg-zinc-800/80 px-4 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-[#3e5c8a] hover:text-white sm:self-center sm:text-sm"
         >
           <HugeiconsIcon icon={PlayIcon} size={15} />
-          Luyện cả Chapter ({totalChapterQuestions} câu)
+          {t(uiMessages.practiceWholeChapter.id, { count: totalChapterQuestions })}
         </button>
       </div>
 
@@ -119,8 +121,8 @@ export function ChapterCard({
         {chapter.sections.map((sec, sIdx) => {
           const meta = sectionMeta[sIdx] || {
             title: sec.section_name,
-            subtitle: "Luyện ngữ pháp",
-            badge: `Phần ${sIdx + 1}`,
+            subtitle: t(uiMessages.exploreGrammarBtn),
+            badge: t(uiMessages.sectionNumber.id, { number: sIdx + 1 }),
             icon: CheckmarkCircle01Icon,
             accent: "text-zinc-400 bg-zinc-800 border-zinc-700",
           }
@@ -145,7 +147,7 @@ export function ChapterCard({
                     {meta.badge}
                   </span>
                   <span className="text-xs font-medium text-zinc-400">
-                    {qCount} câu
+                    {t(uiMessages.countedQuestions.id, { count: qCount })}
                   </span>
                 </div>
 
@@ -162,11 +164,11 @@ export function ChapterCard({
                   {isDone ? (
                     <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400">
                       <HugeiconsIcon icon={CheckmarkCircle01Icon} size={13} />
-                      Đúng {sp.score}/{sp.total} câu
+                      {t(uiMessages.sectionCorrectCount.id, { correct: sp.score, total: sp.total })}
                     </span>
                   ) : (
                     <span className="text-xs text-zinc-500">
-                      Chưa hoàn thành
+                      {t(uiMessages.notCompleted)}
                     </span>
                   )}
                 </div>

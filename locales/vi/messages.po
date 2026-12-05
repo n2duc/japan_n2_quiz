@@ -1,0 +1,1324 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 10:49+0700\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: vi\n"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:588
+msgid "ui.chapterCardProgress"
+msgstr "(Đã làm: {done}/{total} phần)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:547
+msgid "ui.sourcePage"
+msgstr "(Trang {page})"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:600
+msgid "ui.countedQuestions"
+msgstr "{count, number} câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:617
+msgid "ui.correctCount"
+msgstr "{count, number} câu đúng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:90
+msgid "ui.favoriteReviewSubtitle"
+msgstr "{count} câu hỏi đã đánh dấu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:223
+msgid "ui.randomQuestionCount"
+msgstr "{count} câu ngẫu nhiên"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:133
+msgid "ui.mistakesReviewSubtitle"
+msgstr "{count} câu sai"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:584
+msgid "ui.chapterCardStats"
+msgstr "{sections, number} phần • {count, number} câu hỏi ngữ pháp"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:556
+msgid "ui.resultSummary"
+msgstr "{title} {correct} câu đúng. {wrong} câu sai. {skipped} câu bỏ qua."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:192
+msgid "pdf.reviewDesc"
+msgstr "AI có thể đọc sai. Hãy kiểm tra các câu được đánh dấu, sửa nội dung hoặc đáp án nếu cần rồi lưu."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:455
+msgid "ui.assistantName"
+msgstr "AI Trợ Giảng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:459
+msgid "ui.assistantShortName"
+msgstr "AI Trợ Giảng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:506
+msgid "ui.chatGreeting"
+msgstr "Bạn cần giải đáp điều gì về N2?"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:312
+msgid "ui.soundTooltipOff"
+msgstr "Bật âm thanh"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:388
+msgid "ui.examSetsUnit"
+msgstr "Bộ đề"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:417
+msgid "ui.removeFavorite"
+msgstr "Bỏ lưu câu hỏi này"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:38
+msgid "ui.clearAllFavorites"
+msgstr "Bỏ lưu tất cả"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:47
+msgid "ui.clearAllFavoritesConfirmTitle"
+msgstr "Bỏ lưu toàn bộ câu hỏi?"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:308
+msgid "ui.skippedQuestions"
+msgstr "Bỏ qua"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:295
+msgid "ui.sectionsInChapter"
+msgstr "Các phần trong {chapter}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:352
+msgid "ui.kanjiReading"
+msgstr "Cách đọc Kanji chuẩn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:447
+msgid "ui.usageSolution"
+msgstr "Cách dùng đúng của từ「{word}」:"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:372
+msgid "ui.wordUsage"
+msgstr "Cách dùng từ chính xác trong câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:443
+msgid "ui.usageTitle"
+msgstr "Cách dùng từ vựng (用法)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:356
+msgid "ui.kanjiWriting"
+msgstr "Cách viết chữ Hán đúng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:50
+msgid "pdf.errNeedOptions"
+msgstr "cần ít nhất hai lựa chọn có nội dung"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:84
+msgid "pdf.flagged"
+msgstr "Cần kiểm tra"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:169
+msgid "pdf.questions"
+msgstr "câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:210
+msgid "ui.questionsUnit"
+msgstr "câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:548
+msgid "ui.questionNumber"
+msgstr "Câu {number}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:132
+msgid "pdf.needsReview"
+msgstr "câu cần kiểm tra"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:206
+msgid "ui.questionsPracticed"
+msgstr "Câu đã luyện"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:85
+msgid "pdf.fullSentence"
+msgstr "Câu hoàn chỉnh (dạng xếp ★)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:56
+msgid "ui.completeSentence"
+msgstr "Câu hoàn chỉnh (Thứ tự: {order}):"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:525
+msgid "ui.chatQuestion"
+msgstr "Câu hỏi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:150
+msgid "pdf.orderingQuestion"
+msgstr "Câu sắp xếp ★"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:360
+msgid "ui.wordFormation"
+msgstr "Cấu tạo từ ghép & tiền tố/hậu tố"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:141
+msgid "ui.nextQuestion"
+msgstr "Câu tiếp"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:197
+msgid "ui.prevQuestion"
+msgstr "Câu trước"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:389
+msgid "ui.chapterRange1"
+msgstr "Ch. 1 - 10"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:393
+msgid "ui.chapterRange2"
+msgstr "Ch. 11 - 20"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:397
+msgid "ui.chapterRange3"
+msgstr "Ch. 21 - 30"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:340
+msgid "ui.totalChapters"
+msgstr "Chapter"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:580
+msgid "ui.chapterCardTitle"
+msgstr "Chapter {id} • {name}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:142
+msgid "pdf.onlyFlagged"
+msgstr "Chỉ hiện câu cần kiểm tra"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:431
+msgid "ui.correctOption"
+msgstr "Chính xác"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:69
+msgid "ui.correctFeedback"
+msgstr "Chính xác! (+10 điểm)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:439
+msgid "ui.blankHint"
+msgstr "Chỗ trống cần điền （ ）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:535
+msgid "ui.chooseBestAnswer"
+msgstr "Chọn đáp án đúng nhất"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:275
+msgid "ui.section1Instruction"
+msgstr "Chọn đáp án đúng nhất điền vào chỗ trống"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:300
+msgid "ui.selectChapterDesc"
+msgstr "Chọn một chapter khác để tiếp tục ôn tập ngữ pháp"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:46
+msgid "pdf.errAnswer"
+msgstr "Chọn một đáp án đúng trong các lựa chọn."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:552
+msgid "ui.languageSelection"
+msgstr "Chọn ngôn ngữ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:124
+msgid "ui.heroHeading"
+msgstr "Chọn phần muốn ôn hôm nay"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:291
+msgid "ui.section3Instruction"
+msgstr "Chọn từ điền vào chỗ trống （ {num} ）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:283
+msgid "ui.section2Instruction"
+msgstr "Chọn từ điền vào vị trí ngôi sao ★"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:364
+msgid "ui.contextVocabulary"
+msgstr "Chọn từ phù hợp với ngữ cảnh câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:151
+msgid "ui.noFavoritesTitle"
+msgstr "Chưa có câu hỏi yêu thích nào"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:42
+msgid "pdf.empty"
+msgstr "Chưa có đề nào. Hãy tải lên PDF đầu tiên của bạn."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:435
+msgid "ui.incorrectOption"
+msgstr "Chưa đúng (Đáp án: {answer})"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:348
+msgid "ui.wrongFeedback"
+msgstr "Chưa đúng! Đáp án đúng là {ans}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:8
+msgid "ui.notCompleted"
+msgstr "Chưa hoàn thành"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:112
+msgid "ui.filterIncomplete"
+msgstr "Chưa hoàn thành"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:502
+msgid "ui.chatUnavailable"
+msgstr "Chưa kết nối được Chatbot! Hãy quay trở lại sau nhé."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:328
+msgid "ui.streak"
+msgstr "Chuỗi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:336
+msgid "ui.themeTooltipLight"
+msgstr "Chuyển sang giao diện sáng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:332
+msgid "ui.themeTooltipDark"
+msgstr "Chuyển sang giao diện tối"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:220
+msgid "pdf.unsaved"
+msgstr "Có thay đổi chưa lưu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:523
+msgid "ui.copiedMessage"
+msgstr "Đã chép"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:41
+msgid "pdf.elapsed"
+msgstr "Đã chờ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:187
+msgid "pdf.restored"
+msgstr "Đã khôi phục {n} đề. Bỏ qua {skipped} bản ghi không hợp lệ."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:127
+msgid "pdf.markChecked"
+msgstr "Đã kiểm tra"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:203
+msgid "pdf.saved"
+msgstr "Đã lưu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:341
+msgid "ui.totalFavorites"
+msgstr "Đã lưu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:107
+msgid "pdf.loadingMessages3"
+msgstr "Đang soi kỹ các đáp án..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:129
+msgid "ui.loadingQuestions"
+msgstr "Đang tải câu hỏi…"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:98
+msgid "pdf.loading"
+msgstr "Đang tải..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:515
+msgid "ui.chatSearching"
+msgstr "Đang tra cứu tài liệu..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:405
+msgid "ui.savedQuestionList"
+msgstr "Danh sách câu hỏi đã lưu ({count} câu · {groups} đề/bài)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:33
+msgid "ui.chapterListTitle"
+msgstr "Danh sách Chapter"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:451
+msgid "ui.answerOption"
+msgstr "Đáp án {answer}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:26
+msgid "pdf.correctAnswer"
+msgstr "Đáp án đúng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:65
+msgid "ui.correctAnswerLabel"
+msgstr "Đáp án đúng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:232
+msgid "ui.resetConfirmAction"
+msgstr "Đặt lại tiến độ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:240
+msgid "ui.resetTooltip"
+msgstr "Đặt lại tiến độ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:236
+msgid "ui.resetTitle"
+msgstr "Đặt lại toàn bộ tiến độ?"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:159
+msgid "pdf.pageTitle"
+msgstr "Đề của tôi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:89
+msgid "pdf.homeLink"
+msgstr "Đề của tôi (tải PDF)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:97
+msgid "pdf.listTitle"
+msgstr "Đề đã tạo"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:123
+msgid "pdf.loadingMessages7"
+msgstr "Đề dài thì mèo cần thêm chút thời gian, bạn đừng đóng trang nhé!"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:58
+msgid "pdf.errNoQuestions"
+msgstr "đề phải có ít nhất một câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:31
+msgid "pdf.deleteDesc"
+msgstr "Đề sẽ bị xóa khỏi thiết bị và không thể khôi phục (trừ khi bạn có file sao lưu)."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:73
+msgid "ui.examFavorites"
+msgstr "Đề thi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:103
+msgid "ui.filterExamFavorites"
+msgstr "Đề thi JLPT"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:107
+msgid "ui.filterExams"
+msgstr "Đề thi JLPT"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:331
+msgid "ui.tabJlpt"
+msgstr "Đề thi JLPT"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:74
+msgid "pdf.examNameHint"
+msgstr "Để trống để AI lấy tên từ nội dung PDF."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:159
+msgid "ui.pdfSource"
+msgstr "Đề từ PDF"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:160
+msgid "ui.pointsUnit"
+msgstr "điểm"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:621
+msgid "ui.cumulativeScore"
+msgstr "Điểm tích luỹ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:12
+msgid "ui.accuracy"
+msgstr "Độ chính xác"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:155
+msgid "ui.passageTitle"
+msgstr "Đoạn văn đọc hiểu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:287
+msgid "ui.section3DefaultDesc"
+msgstr "Đọc đoạn văn và chọn đáp án đúng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:29
+msgid "ui.changeChapter"
+msgstr "Đổi Chapter"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:51
+msgid "ui.close"
+msgstr "Đóng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:530
+msgid "ui.stopChat"
+msgstr "Dừng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:604
+msgid "ui.sectionCorrectCount"
+msgstr "Đúng {correct}/{total} câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:78
+msgid "pdf.examPdf"
+msgstr "File PDF câu hỏi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:13
+msgid "pdf.answerPdf"
+msgstr "File PDF đáp án (không bắt buộc)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:141
+msgid "pdf.notPdf"
+msgstr "File phải là PDF."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:183
+msgid "pdf.restoreFail"
+msgstr "File sao lưu không hợp lệ."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:215
+msgid "pdf.tooBig"
+msgstr "File vượt quá 20MB."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:111
+msgid "pdf.loadingMessages4"
+msgstr "Gạch chân những chỗ quan trọng..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:119
+msgid "pdf.loadingMessages6"
+msgstr "Gần xong rồi, mèo đang kiểm tra lại..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:465
+msgid "ui.askGrammarExample"
+msgstr "Giải thích ngữ pháp 〜にほかならない và cho ví dụ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:464
+msgid "ui.sendChat"
+msgstr "Gửi tin nhắn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:227
+msgid "ui.resetConfirm"
+msgstr "Hành động này sẽ xóa điểm số, lịch sử làm bài và các câu hỏi đã đánh dấu. Bạn có chắc chắn muốn đặt lại không?"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:42
+msgid "ui.clearAllFavoritesConfirmDesc"
+msgstr "Hành động này sẽ xóa tất cả câu hỏi khỏi danh sách yêu thích của bạn."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:421
+msgid "ui.askWordUsage"
+msgstr "Hãy giải thích chi tiết cách dùng từ「{word}」trong câu hỏi này giúp tôi:\n"
+"【Từ vựng】:\n"
+"{word}\n"
+"\n"
+"【Các câu lựa chọn】:\n"
+"{options}\n"
+"\n"
+"【Đáp án đúng】: Lựa chọn {answer}\n"
+"Giải thích tại sao cách dùng ở đáp án này là tự nhiên/chính xác, và tại sao các câu còn lại dùng sai từ này (chỉ ra từ nên thay thế nếu có), phân tích sắc thái ngữ nghĩa."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:426
+msgid "ui.askQuestionExplanation"
+msgstr "Hãy giải thích chi tiết câu hỏi này giúp tôi:\n"
+"【Câu hỏi】:\n"
+"{question}\n"
+"\n"
+"【Các lựa chọn】:\n"
+"{options}\n"
+"\n"
+"【Đáp án đúng】: Lựa chọn {answer}\n"
+"Giải thích tại sao đáp án này đúng và các đáp án khác sai, phân tích cấu trúc ngữ pháp và từ vựng liên quan."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:60
+msgid "ui.completedBadge"
+msgstr "Hoàn thành"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:215
+msgid "ui.quizCompletedTitle"
+msgstr "Hoàn thành bài luyện tập!"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:142
+msgid "ui.nextSection"
+msgstr "Học phần tiếp theo"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:4
+msgid "ui.askAiAboutQuestion"
+msgstr "Hỏi AI về câu này"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:526
+msgid "ui.chatPlaceholder"
+msgstr "Hỏi ngữ pháp hoặc câu hỏi N2..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:510
+msgid "ui.chatHelp"
+msgstr "Hỏi ngữ pháp, tra cứu đề thi, giải thích đáp án câu hỏi hoặc cấu trúc câu."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:204
+msgid "pdf.sectionInstruction"
+msgstr "Hướng dẫn của phần"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:24
+msgid "pdf.cancel"
+msgstr "Hủy"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:28
+msgid "ui.cancel"
+msgstr "Hủy"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:485
+msgid "ui.chatTitle"
+msgstr "JLPT N2 AI Trợ Giảng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:561
+msgid "ui.appName"
+msgstr "JLPT N2 文法マスター"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:562
+msgid "ui.websiteTitle"
+msgstr "JLPT N2 文法マスター - Ôn Tập Ngữ Pháp N2"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:219
+msgid "ui.quizResultTitle"
+msgstr "Kết quả bài luyện tập"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:146
+msgid "ui.noFavoritesDesc"
+msgstr "Khi làm bài luyện tập, bấm vào biểu tượng ngôi sao để lưu lại các câu hỏi quan trọng cần ôn lại sau."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:612
+msgid "ui.grammarHeroDescription"
+msgstr "Kho đề gồm {chapters} Chapters, mỗi chapter chuẩn 3 dạng bài: 文の文法1, 文の文法2 (★), và 文章の文法 với tổng cộng {questions} câu hỏi."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:182
+msgid "pdf.restore"
+msgstr "Khôi phục"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:7
+msgid "pdf.answerHint"
+msgstr "Không có file đáp án thì AI sẽ tự suy luận đáp án và có thể sai, bạn cần kiểm tra lại."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:210
+msgid "pdf.storageFail"
+msgstr "Không đọc được dữ liệu lưu trên thiết bị."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:37
+msgid "pdf.draftStorageError"
+msgstr "Không lưu được bản nháp. Hãy lưu thay đổi trước khi rời trang."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:199
+msgid "pdf.saveFail"
+msgstr "Không lưu được đề. Bản chỉnh sửa vẫn còn ở đây."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:256
+msgid "ui.saveProgressError"
+msgstr "Không lưu được tiến độ trên thiết bị. Tiến độ hiện chỉ có trong phiên này."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:477
+msgid "ui.chatConnectionError"
+msgstr "Không nhận được phản hồi từ {url}. {detail}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:202
+msgid "ui.questionsLoadError"
+msgstr "Không tải được câu hỏi. Hãy thử lại."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:198
+msgid "ui.questionNotFound"
+msgstr "Không tìm thấy câu hỏi phù hợp."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:413
+msgid "ui.noFavoriteMatches"
+msgstr "Không tìm thấy câu hỏi yêu thích nào phù hợp với bộ lọc."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:137
+msgid "pdf.notFound"
+msgstr "Không tìm thấy đề này trên thiết bị."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:543
+msgid "ui.chatOffline"
+msgstr "Không tìm thấy server backend"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:93
+msgid "pdf.importFail"
+msgstr "Không trích xuất được đề. Kiểm tra máy chủ và thử lại."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:191
+msgid "pdf.review"
+msgstr "Kiểm tra"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:197
+msgid "pdf.reviewTitle"
+msgstr "Kiểm tra đề"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:74
+msgid "ui.examSectionSubtitle"
+msgstr "Kiến thức ngôn ngữ (Từ vựng · Chữ Hán · Ngữ pháp)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:12
+msgid "pdf.answerOption"
+msgstr "Lựa chọn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:27
+msgid "ui.bookmark"
+msgstr "Lưu câu hỏi này"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:198
+msgid "pdf.save"
+msgstr "Lưu thay đổi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:189
+msgid "ui.practiceThisExam"
+msgstr "Luyện {count} câu có trong đề này"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:165
+msgid "ui.practiceAllFavorites"
+msgstr "Luyện {count} câu đã lưu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:592
+msgid "ui.practiceWholeChapter"
+msgstr "Luyện cả Chapter ({count} câu)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:193
+msgid "ui.practiceThisQuestion"
+msgstr "Luyện câu này"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:177
+msgid "ui.practiceGroupFavorites"
+msgstr "Luyện đề này ({count})"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:82
+msgid "ui.exploreExamsBtn"
+msgstr "Luyện Đề thi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:244
+msgid "ui.retrySection"
+msgstr "Luyện lại phần này"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:185
+msgid "ui.practiceRandomFavorites"
+msgstr "Luyện ngẫu nhiên câu đã lưu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:86
+msgid "ui.exploreGrammarBtn"
+msgstr "Luyện Ngữ pháp"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:120
+msgid "ui.grammarSectionTitle"
+msgstr "Luyện ngữ pháp theo Chapter"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:211
+msgid "ui.quickQuizTitle"
+msgstr "Luyện nhanh"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:181
+msgid "ui.practiceRandom"
+msgstr "Luyện nhanh 20 câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:160
+msgid "pdf.practice"
+msgstr "Luyện tập"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:161
+msgid "ui.practiceAll"
+msgstr "Luyện tập tất cả câu hỏi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:409
+msgid "ui.practiceSavedQuestions"
+msgstr "Luyện tất cả ({count})"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:625
+msgid "ui.practiceAllWithCount"
+msgstr "Luyện tất cả câu hỏi ({count} câu)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:173
+msgid "ui.practiceEntireExam"
+msgstr "Luyện tất cả câu JLPT ({count} câu)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:531
+msgid "ui.appTagline"
+msgstr "Luyện thi Ngữ pháp & Đề thi N2"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:608
+msgid "ui.grammarHeroTitle"
+msgstr "Luyện Thi Ngữ Pháp N2"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:169
+msgid "ui.practiceEntireChapter"
+msgstr "Luyện toàn bộ {chapter}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:539
+msgid "ui.chatOnline"
+msgstr "Máy chủ đang hoạt động"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:99
+msgid "pdf.loadingMessages1"
+msgstr "Mèo đang mở file PDF..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:103
+msgid "pdf.loadingMessages2"
+msgstr "Meo meo, đang đọc từng câu hỏi..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:498
+msgid "ui.expandChat"
+msgstr "Mở rộng panel chat"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:324
+msgid "ui.speakSentence"
+msgstr "Nghe cả câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:216
+msgid "pdf.translation"
+msgstr "Nghĩa tiếng Việt (không bắt buộc)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:575
+msgid "ui.starQuestion"
+msgstr "Ngôi sao ★"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:108
+msgid "ui.filterGrammarFavorites"
+msgstr "Ngữ pháp"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:116
+msgid "ui.grammarFavorites"
+msgstr "Ngữ pháp"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:330
+msgid "ui.tabGrammar"
+msgstr "Ngữ pháp"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:376
+msgid "ui.sentenceGrammar"
+msgstr "Ngữ pháp câu & mẫu câu N2"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:576
+msgid "ui.passageGrammar"
+msgstr "Ngữ pháp theo đoạn văn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:519
+msgid "ui.chatSources"
+msgstr "Nguồn tham chiếu:"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:481
+msgid "ui.resizeChatHint"
+msgstr "Nhấn đúp chuột để phóng to/thu nhỏ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:62
+msgid "pdf.errSectionName"
+msgstr "Nhập tên phần."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:165
+msgid "pdf.questionText"
+msgstr "Nội dung câu hỏi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:248
+msgid "ui.reviewCustomMistakes"
+msgstr "Ôn câu sai từ đề PDF ({count})"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:252
+msgid "ui.reviewMistakes"
+msgstr "Ôn lại {count} câu sai"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:137
+msgid "ui.mistakesReviewTitle"
+msgstr "Ôn lại câu làm sai"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:94
+msgid "ui.favoriteReviewTitle"
+msgstr "Ôn tập câu hỏi yêu thích"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:161
+msgid "pdf.processingDestination"
+msgstr "PDF câu hỏi, PDF đáp án và mã thiết bị được gửi để xử lý tới"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:209
+msgid "pdf.sections"
+msgstr "phần"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:299
+msgid "ui.sectionsUnit"
+msgstr "phần"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:596
+msgid "ui.sectionNumber"
+msgstr "Phần {number}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:469
+msgid "ui.askGrammarDifference"
+msgstr "Phân biệt 〜にあたって và 〜に際して"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:136
+msgid "pdf.newSection"
+msgstr "Phần mới"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:384
+msgid "ui.examSectionUnit"
+msgstr "phần thi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:320
+msgid "ui.speakQuestion"
+msgstr "Phát âm câu hỏi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:17
+msgid "pdf.back"
+msgstr "Quay lại"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:21
+msgid "ui.back"
+msgstr "Quay lại"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:524
+msgid "ui.copyMessage"
+msgstr "Sao chép"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:18
+msgid "pdf.backup"
+msgstr "Sao lưu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:19
+msgid "pdf.backupScope"
+msgstr "Sao lưu đề PDF đã lưu, tiến độ từng phần, câu sai và câu đã đánh dấu."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:115
+msgid "pdf.loadingMessages5"
+msgstr "Sắp xếp câu hỏi vào đúng phần..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:380
+msgid "ui.wordOrder"
+msgstr "Sắp xếp trật tự từ tìm vị trí ngôi sao ★"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:261
+msgid "ui.score"
+msgstr "Score"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:64
+msgid "ui.correct"
+msgstr "Số câu đúng"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:347
+msgid "ui.wrong"
+msgstr "Số câu sai"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:154
+msgid "pdf.pageDesc"
+msgstr "Tải lên file PDF bất kỳ chứa câu hỏi trắc nghiệm (đề thi, bài kiểm tra, bài tập), AI sẽ chuyển thành đề luyện tập. Đề đã trích xuất được lưu trên thiết bị này."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:224
+msgid "pdf.uploadTitle"
+msgstr "Tạo đề từ PDF"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:316
+msgid "ui.soundTooltipOn"
+msgstr "Tắt âm thanh"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:98
+msgid "ui.filterAll"
+msgstr "Tất cả"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:99
+msgid "ui.filterAllFavorites"
+msgstr "Tất cả"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:13
+msgid "ui.allQuestionsSubtitle"
+msgstr "Tất cả {count} câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:17
+msgid "ui.allQuestionsTitle"
+msgstr "Tất cả câu hỏi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:79
+msgid "pdf.examTitle"
+msgstr "Tên đề"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:70
+msgid "pdf.examName"
+msgstr "Tên đề (không bắt buộc)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:208
+msgid "pdf.sectionName"
+msgstr "Tên phần"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:5
+msgid "pdf.addQuestion"
+msgstr "Thêm câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:4
+msgid "pdf.addOption"
+msgstr "Thêm lựa chọn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:6
+msgid "pdf.addSection"
+msgstr "Thêm phần"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:54
+msgid "pdf.errNeedText"
+msgstr "thiếu nội dung câu hỏi"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:52
+msgid "ui.collapsePassage"
+msgstr "Thu gọn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:128
+msgid "ui.hideOptions"
+msgstr "Thu gọn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:463
+msgid "ui.retryChat"
+msgstr "Thử lại"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:494
+msgid "ui.collapseChat"
+msgstr "Thu nhỏ (kích thước mặc định)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:66
+msgid "pdf.errSequence"
+msgstr "thứ tự đúng phải là hoán vị của các lựa chọn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:146
+msgid "pdf.orderedSequence"
+msgstr "Thứ tự đúng, ví dụ 4,3,1,2 (dạng xếp ★)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:262
+msgid "ui.searchFavoritesPlaceholder"
+msgstr "Tìm câu hỏi, từ vựng, đáp án đã lưu..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:401
+msgid "ui.searchExamQuestions"
+msgstr "Tìm theo câu hỏi, từ vựng, chữ Hán trong đề..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:266
+msgid "ui.searchPlaceholder"
+msgstr "Tìm theo ngữ pháp, câu hỏi, chapter (VD: 第1回, あげく, 毎晩...)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:342
+msgid "ui.totalQuestions"
+msgstr "Tổng số câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:489
+msgid "ui.chatSubtitle"
+msgstr "Tra cứu đề thi & ngữ pháp chuẩn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:571
+msgid "ui.multipleChoice"
+msgstr "Trắc nghiệm"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:214
+msgid "pdf.submit"
+msgstr "Trích xuất đề"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:368
+msgid "ui.synonyms"
+msgstr "Từ đồng nghĩa và cách diễn đạt tương đương"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:473
+msgid "ui.askReading"
+msgstr "Từ 才能 đọc là gì?"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:566
+msgid "ui.websiteDescription"
+msgstr "Ứng dụng ôn tập ngữ pháp tiếng Nhật JLPT N2 với 30 Chapters, 480 câu hỏi phân loại theo 3 dạng đề thi: 文の文法1, 文の文法2 (★), và 文章の文法."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:23
+msgid "ui.backToSections"
+msgstr "Về danh sách phần"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:22
+msgid "ui.backHome"
+msgstr "Về màn hình chính"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:128
+msgid "pdf.needPdf"
+msgstr "Vui lòng chọn file PDF."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:80
+msgid "pdf.fixErrors"
+msgstr "Vui lòng sửa các lỗi sau trước khi lưu:"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:304
+msgid "ui.showOptions"
+msgstr "Xem đáp án & giải thích"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:78
+msgid "ui.expandPassage"
+msgstr "Xem đầy đủ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:346
+msgid "ui.viewResult"
+msgstr "Xem kết quả"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:30
+msgid "pdf.delete"
+msgstr "Xóa"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:37
+msgid "ui.clear"
+msgstr "Xóa"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:174
+msgid "pdf.removeQuestion"
+msgstr "Xóa câu"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:25
+msgid "pdf.confirmDelete"
+msgstr "Xóa đề"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:36
+msgid "pdf.deleteTitle"
+msgstr "Xóa đề này?"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:493
+msgid "ui.clearChat"
+msgstr "Xóa lịch sử chat"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:170
+msgid "pdf.removeOption"
+msgstr "Xóa lựa chọn"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:178
+msgid "pdf.removeSection"
+msgstr "Xóa phần"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:329
+msgid "ui.tabFavorites"
+msgstr "Yêu thích"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:270
+msgid "ui.section1DefaultDesc"
+msgstr "次の文の（ ）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:279
+msgid "ui.section2DefaultDesc"
+msgstr "次の文の★に入る最もよいものを、1・2・3・4から一つ選びなさい。"

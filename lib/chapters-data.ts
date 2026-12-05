@@ -1,135 +1,119 @@
-import { Chapter, QuizQuestionItem } from "./types"
-import { grammarChapters, examChapters } from "./chapters-registry"
+import type { Chapter, QuizQuestionItem } from "./types"
+import { chapterLoaders, chapterSummaries } from "./chapters-registry"
+import { normalizeSearch } from "./question-format.mjs"
 
-export { grammarChapters, examChapters }
+export const grammarChapters = chapterSummaries.filter(
+  (item) => item.category === "grammar"
+)
+export const examChapters = chapterSummaries.filter(
+  (item) => item.category === "exam"
+)
 
+const pending = new Map<string, Promise<Chapter>>()
 
-export const chapters: Chapter[] = [...grammarChapters, ...examChapters]
-
-export function getAllChapters(): Chapter[] {
-  return chapters
+/** Loads a chapter once and allows a failed fetch to be retried. */
+export function getChapterById(
+  id: number | string
+): Promise<Chapter | undefined> {
+  const key =
+    String(id).toLowerCase() === "31"
+      ? "jlpt-2010-07"
+      : String(id).toLowerCase()
+  const loader = chapterLoaders[key]
+  if (!Object.hasOwn(chapterLoaders, key) || !loader)
+    return Promise.resolve(undefined)
+  const existing = pending.get(key)
+  if (existing) return existing
+  const request = loader().catch((error: unknown) => {
+    pending.delete(key)
+    throw error
+  })
+  pending.set(key, request)
+  return request
 }
 
-export function getGrammarChapters(): Chapter[] {
-  return grammarChapters
-}
-
-export function getExamChapters(): Chapter[] {
-  return examChapters
-}
-
-// Đề do người dùng tự upload (IndexedDB). Cố ý tách khỏi `chapters` để không lẫn vào
-// thống kê, tab Ngữ pháp/JLPT và cache câu hỏi dựng sẵn khi build.
-let customChapters: Chapter[] = []
-
-export function setCustomChapters(list: Chapter[]) {
-  customChapters = list
-}
-
-export function getCustomChapters(): Chapter[] {
-  return customChapters
-}
-
-export function getChapterById(id: number | string): Chapter | undefined {
-  const custom = customChapters.find((c) => String(c.chapter_id) === String(id))
-  if (custom) return custom
-  return chapters.find(
-    (c) =>
-      c.chapter_id === id ||
-      String(c.chapter_id).toLowerCase() === String(id).toLowerCase() ||
-      (id === 31 && c.chapter_id === "jlpt-2010-07")
-  )
-}
-
+/** Builds stable IDs and supplies the shared prompt for passage questions. */
 export function getSectionQuestions(
-  chapterId: number | string,
+  chapter: Chapter,
   sectionIndex: number
 ): QuizQuestionItem[] {
-  const chapter = getChapterById(chapterId)
-  if (!chapter || !chapter.sections[sectionIndex]) return []
   const sec = chapter.sections[sectionIndex]
-  return sec.questions.map((q) => ({
-    id: `ch${chapter.chapter_id}-s${sectionIndex}-q${q.question_number}`,
+  if (!sec) return []
+  const isCustom = String(chapter.chapter_id).startsWith("custom-")
+  return sec.questions.map((question) => ({
+    id: `ch${chapter.chapter_id}-s${sectionIndex}-q${question.question_number}`,
     chapterId: chapter.chapter_id,
     chapterName: chapter.chapter_name,
-    category:
-      chapter.category ||
-      (typeof chapter.chapter_id === "number" ? "grammar" : "exam"),
+    category: isCustom
+      ? "custom"
+      : (chapter.category ??
+        (typeof chapter.chapter_id === "number" ? "grammar" : "exam")),
     sectionIndex,
     sectionName: sec.section_name,
     sectionInstruction: sec.instruction,
     context: sec.context,
-    questionNumber: q.question_number,
+    questionNumber: question.question_number,
     questionText:
-      q.question_text ||
-      (q.word
-        ? q.word
-        : sec.context
-          ? `（ ${q.question_number} ）に入る最もよいものを選びなさい。`
-          : `第${q.question_number}問`),
-    word: q.word,
-    options: q.options,
-    optionsVi: q.options_vi,
-    answer: q.answer,
-    orderedSequence: q.ordered_sequence,
-    fullSentence: q.full_sentence,
+      question.question_text ||
+      question.word ||
+      (sec.context
+        ? `（ ${question.question_number} ）に入る最もよいものを選びなさい。`
+        : `第${question.question_number}問`),
+    word: question.word,
+    options: question.options,
+    optionsVi: question.options_vi,
+    answer: question.answer,
+    orderedSequence: question.ordered_sequence,
+    fullSentence: question.full_sentence,
   }))
 }
 
-export function getChapterAllQuestions(
-  chapterId: number | string
-): QuizQuestionItem[] {
-  const chapter = getChapterById(chapterId)
-  if (!chapter) return []
-  const list: QuizQuestionItem[] = []
-  chapter.sections.forEach((_, sIdx) => {
-    list.push(...getSectionQuestions(chapter.chapter_id, sIdx))
-  })
-  return list
+/** Returns all questions in the chapter's display order. */
+export function getChapterAllQuestions(chapter: Chapter): QuizQuestionItem[] {
+  return chapter.sections.flatMap((_, index) =>
+    getSectionQuestions(chapter, index)
+  )
 }
 
-export function getGrammarQuestions(): QuizQuestionItem[] {
-  const list: QuizQuestionItem[] = []
-  grammarChapters.forEach((c) => {
-    list.push(...getChapterAllQuestions(c.chapter_id))
-  })
-  return list
+/** Reads the chapter identifier without conflating built-in and imported IDs. */
+export function questionChapterId(questionId: string): string | undefined {
+  return /^ch(.+)-s\d+-q\d+$/.exec(questionId)?.[1]
 }
 
-export function getExamQuestions(): QuizQuestionItem[] {
-  const list: QuizQuestionItem[] = []
-  examChapters.forEach((c) => {
-    list.push(...getChapterAllQuestions(c.chapter_id))
+/** Loads only the chapters referenced by the supplied question IDs. */
+export async function getQuestionsByIds(
+  ids: readonly string[]
+): Promise<QuizQuestionItem[]> {
+  const chapterIds = [
+    ...new Set(ids.map(questionChapterId).filter((id) => id !== undefined)),
+  ]
+  const chapters = await Promise.all(
+    chapterIds.map(async (id) => {
+      if (id.startsWith("custom-")) {
+        const { getCustomExam } = await import("./custom-exams/store")
+        return (await getCustomExam(id))?.chapter
+      }
+      return getChapterById(id)
+    })
+  )
+  const questions = new Map(
+    chapters
+      .flatMap((chapter) => (chapter ? getChapterAllQuestions(chapter) : []))
+      .map((q) => [q.id, q])
+  )
+  return ids.flatMap((id) => {
+    const result = questions.get(id)
+    return result ? [result] : []
   })
-  return list
 }
 
-let cachedAllQuestions: QuizQuestionItem[] | null = null
-let cachedQuestionsMap: Map<string, QuizQuestionItem> | null = null
-
-export function getAllQuestions(): QuizQuestionItem[] {
-  if (cachedAllQuestions) return cachedAllQuestions
-  const list: QuizQuestionItem[] = []
-  chapters.forEach((c) => {
-    list.push(...getChapterAllQuestions(c.chapter_id))
-  })
-  cachedAllQuestions = list
-  return list
-}
-
-export function getAllQuestionsMap(): Map<string, QuizQuestionItem> {
-  if (cachedQuestionsMap) return cachedQuestionsMap
-  const map = new Map<string, QuizQuestionItem>()
-  getAllQuestions().forEach((q) => {
-    map.set(q.id, q)
-  })
-  cachedQuestionsMap = map
-  return map
-}
-
-export function getQuestionsByIds(ids: string[]): QuizQuestionItem[] {
-  const map = getAllQuestionsMap()
-  return ids
-    .map((id) => map.get(id))
-    .filter((q): q is QuizQuestionItem => Boolean(q))
+/** Searches the separate, normalized index without loading question modules. */
+export async function searchChapterIds(query: string): Promise<Set<string>> {
+  const normalized = normalizeSearch(query)
+  const { chapterSearchIndex } = await import("./chapter-search-index")
+  return new Set(
+    Object.entries(chapterSearchIndex)
+      .filter(([, text]) => text.includes(normalized))
+      .map(([id]) => id)
+  )
 }

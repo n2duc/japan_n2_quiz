@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useLanguage } from "@/lib/i18n"
 import { PdfLoadingCat } from "@/components/pdf-loading-cat"
 import { LanguageToggle } from "@/components/language-toggle"
 import { ThemeToggle } from "@/components/theme-toggle"
-import { customExamText } from "@/lib/custom-exams/text"
+import { useLingui } from "@lingui/react"
+import { pdfMessages } from "@/lib/i18n/pdf-messages"
 import { removeChapterProgress } from "@/lib/storage"
+import { API_BASE } from "@/lib/api-config"
 import { importExamPdf } from "@/lib/custom-exams/api"
 import {
   CustomExamRecord,
@@ -29,6 +30,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
+
+const loadingMessages = [
+  pdfMessages.loadingMessages1,
+  pdfMessages.loadingMessages2,
+  pdfMessages.loadingMessages3,
+  pdfMessages.loadingMessages4,
+  pdfMessages.loadingMessages5,
+  pdfMessages.loadingMessages6,
+  pdfMessages.loadingMessages7,
+]
 
 const MAX_BYTES = 20 * 1024 * 1024
 
@@ -51,8 +62,8 @@ function countFlagged(r: CustomExamRecord) {
 
 export function CustomExamsView() {
   const router = useRouter()
-  const { language } = useLanguage()
-  const x = customExamText(language)
+  const { _: t, i18n } = useLingui()
+  const language = i18n.locale
 
   const [exams, setExams] = useState<CustomExamRecord[]>([])
   const [loadError, setLoadError] = useState(false)
@@ -63,6 +74,8 @@ export function CustomExamsView() {
   const [error, setError] = useState("")
   const [notice, setNotice] = useState("")
   const [toDelete, setToDelete] = useState<string | null>(null)
+  const importController = useRef<AbortController | null>(null)
+  const [listLoading, setListLoading] = useState(true)
   const restoreRef = useRef<HTMLInputElement>(null)
 
   const refresh = useCallback(async () => {
@@ -79,32 +92,38 @@ export function CustomExamsView() {
     listCustomExams()
       .then((list) => alive && setExams(list))
       .catch(() => alive && setLoadError(true))
+      .finally(() => { if (alive) setListLoading(false) })
     return () => {
       alive = false
+      importController.current?.abort()
     }
   }, [])
 
   const checkFile = (f: File | null): string => {
     if (!f) return ""
     if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
-      return x.notPdf
+      return t(pdfMessages.notPdf)
     }
-    if (f.size > MAX_BYTES) return x.tooBig
+    if (f.size > MAX_BYTES) return t(pdfMessages.tooBig)
     return ""
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (importController.current) return
     setNotice("")
-    if (!examFile) return setError(x.needPdf)
+    if (!examFile) return setError(t(pdfMessages.needPdf))
     const problem = checkFile(examFile) || checkFile(answerFile)
     if (problem) return setError(problem)
 
+    const controller = new AbortController()
+    importController.current = controller
     setError("")
     setBusy(true)
     try {
-      const result = await importExamPdf({ examPdf: examFile, answerPdf: answerFile, title })
-      const id = makeExamId(exams.map((r) => String(r.chapter.chapter_id)))
+      const result = await importExamPdf({ examPdf: examFile, answerPdf: answerFile, title, signal: controller.signal })
+      controller.signal.throwIfAborted()
+      const id = makeExamId()
       const now = Date.now()
       await saveCustomExam({
         chapter: { ...result.chapter, chapter_id: id },
@@ -112,43 +131,58 @@ export function CustomExamsView() {
         createdAt: now,
         updatedAt: now,
       })
-      router.push(`/${language}/my-exams/review/?id=${encodeURIComponent(id)}`)
+      if (!controller.signal.aborted) router.push(`/${language}/my-exams/review/?id=${encodeURIComponent(id)}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-      setBusy(false)
+      if (!controller.signal.aborted) {
+        const detail = err instanceof Error && err.name !== "TypeError" ? err.message : ""
+        setError(detail ? `${t(pdfMessages.importFail)} ${detail}` : t(pdfMessages.importFail))
+      }
+    } finally {
+      if (importController.current === controller) {
+        importController.current = null
+        setBusy(false)
+      }
     }
   }
 
   const handleBackup = async () => {
-    const blob = new Blob([await exportAllExams()], { type: "application/json" })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement("a")
-    a.href = url
-    a.download = `n2-my-exams-${new Date().toISOString().slice(0, 10)}.json`
-    a.click()
-    URL.revokeObjectURL(url)
+    try {
+      const blob = new Blob([await exportAllExams()], { type: "application/json" })
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `n2-my-exams-${new Date().toISOString().slice(0, 10)}.json`
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 1_000)
+    } catch {
+      setError(t(pdfMessages.storageFail))
+    }
   }
 
   const handleRestore = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0]
+    const file = e.target.files?.[0]
     e.target.value = ""
-    if (!f) return
+    if (!file) return
     try {
-      const n = await importExamsFromJson(await f.text())
-      setNotice(x.restored.replace("{n}", String(n)))
+      const { imported, skipped } = await importExamsFromJson(await file.text())
+      setNotice(t(pdfMessages.restored.id, { n: imported, skipped }))
       setError("")
       await refresh()
     } catch {
-      setError(x.restoreFail)
+      setError(t(pdfMessages.restoreFail))
     }
   }
 
   const confirmDelete = async () => {
     if (!toDelete) return
-    await deleteCustomExam(toDelete)
-    removeChapterProgress(toDelete)
-    setToDelete(null)
-    await refresh()
+    try {
+      await deleteCustomExam(toDelete)
+      removeChapterProgress(toDelete)
+      setToDelete(null)
+      await refresh()
+    } catch {
+      setError(t(pdfMessages.storageFail))
+    }
   }
 
   return (
@@ -156,7 +190,7 @@ export function CustomExamsView() {
       <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:px-6">
         <div className="mb-5 flex items-center justify-between gap-2">
           <Link href={`/${language}/`} className={btnGhost}>
-            ← {x.back}
+            ← {t(pdfMessages.back)}
           </Link>
           <div className="flex items-center gap-2">
             <LanguageToggle />
@@ -164,14 +198,15 @@ export function CustomExamsView() {
           </div>
         </div>
 
-        <h1 className="text-2xl font-bold tracking-tight">{x.pageTitle}</h1>
-        <p className="mt-1 mb-5 text-sm text-slate-500 dark:text-slate-400">{x.pageDesc}</p>
+        <h1 className="text-2xl font-bold tracking-tight">{t(pdfMessages.pageTitle)}</h1>
+        <p className="mt-1 mb-5 text-sm text-slate-500 dark:text-slate-400">{t(pdfMessages.pageDesc)}</p>
+        <p className="mb-5 break-all text-sm text-slate-600 dark:text-slate-300">{t(pdfMessages.processingDestination)} <code>{API_BASE}</code></p>
 
         <form onSubmit={handleSubmit} className={`${card} mb-6 space-y-4`}>
-          <h2 className="text-base font-bold">{x.uploadTitle}</h2>
+          <h2 className="text-base font-bold">{t(pdfMessages.uploadTitle)}</h2>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{x.examPdf}</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(pdfMessages.examPdf)}</span>
             <input
               type="file"
               accept="application/pdf,.pdf"
@@ -182,7 +217,7 @@ export function CustomExamsView() {
           </label>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{x.answerPdf}</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(pdfMessages.answerPdf)}</span>
             <input
               type="file"
               accept="application/pdf,.pdf"
@@ -191,12 +226,12 @@ export function CustomExamsView() {
               className={`${input} py-1.5 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-1 file:text-xs file:font-bold dark:file:bg-white/10`}
             />
             {!answerFile && (
-              <span className="block text-xs text-amber-600 dark:text-amber-400">{x.answerHint}</span>
+              <span className="block text-xs text-amber-600 dark:text-amber-400">{t(pdfMessages.answerHint)}</span>
             )}
           </label>
 
           <label className="block space-y-1.5">
-            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{x.examName}</span>
+            <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">{t(pdfMessages.examName)}</span>
             <input
               type="text"
               maxLength={120}
@@ -205,7 +240,7 @@ export function CustomExamsView() {
               onChange={(e) => setTitle(e.target.value)}
               className={input}
             />
-            <span className="block text-xs text-slate-400">{x.examNameHint}</span>
+            <span className="block text-xs text-slate-400">{t(pdfMessages.examNameHint)}</span>
           </label>
 
           {error && (
@@ -214,33 +249,38 @@ export function CustomExamsView() {
             </p>
           )}
           {notice && (
-            <p className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <p role="status" className="rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
               {notice}
             </p>
           )}
-          {busy && <PdfLoadingCat messages={x.loadingMessages} elapsedLabel={x.elapsed} />}
+          {busy && <PdfLoadingCat messages={loadingMessages.map((message) => t(message))} elapsedLabel={t(pdfMessages.elapsed)} />}
 
-          <button type="submit" disabled={busy || !examFile} className={btnPrimary}>
-            {x.submit}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" disabled={busy || !examFile} className={btnPrimary}>
+              {t(pdfMessages.submit)}
+            </button>
+            {busy && <button type="button" className={btnGhost} onClick={() => importController.current?.abort()}>{t(pdfMessages.cancel)}</button>}
+          </div>
         </form>
 
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-base font-bold">{x.listTitle}</h2>
+          <h2 className="text-base font-bold">{t(pdfMessages.listTitle)}</h2>
           <div className="flex gap-2">
             <button type="button" onClick={handleBackup} disabled={exams.length === 0} className={`${btnGhost} disabled:opacity-40`}>
-              {x.backup}
+              {t(pdfMessages.backup)}
             </button>
             <button type="button" onClick={() => restoreRef.current?.click()} className={btnGhost}>
-              {x.restore}
+              {t(pdfMessages.restore)}
             </button>
             <input ref={restoreRef} type="file" accept="application/json,.json" hidden onChange={handleRestore} />
           </div>
         </div>
 
-        {loadError && <p className="mb-3 text-sm text-rose-600">{x.storageFail}</p>}
-        {exams.length === 0 && !loadError && (
-          <p className={`${card} text-sm text-slate-500 dark:text-slate-400`}>{x.empty}</p>
+        <p className="mb-3 text-xs text-slate-600 dark:text-slate-300">{t(pdfMessages.backupScope)}</p>
+        {listLoading && <p role="status" className="mb-3 text-sm">{t(pdfMessages.loading)}</p>}
+        {loadError && <p className="mb-3 text-sm text-rose-600">{t(pdfMessages.storageFail)}</p>}
+        {exams.length === 0 && !loadError && !listLoading && (
+          <p className={`${card} text-sm text-slate-500 dark:text-slate-400`}>{t(pdfMessages.empty)}</p>
         )}
 
         <ul className="space-y-3">
@@ -252,23 +292,23 @@ export function CustomExamsView() {
                 <div className="min-w-0">
                   <p className="truncate font-bold">{r.chapter.chapter_name}</p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {r.chapter.sections.length} {x.sections} • {countQuestions(r)} {x.questions}
+                    {r.chapter.sections.length} {t(pdfMessages.sections)} • {countQuestions(r)} {t(pdfMessages.questions)}
                     {flagged > 0 && (
                       <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                        {flagged} {x.needsReview}
+                        {flagged} {t(pdfMessages.needsReview)}
                       </span>
                     )}
                   </p>
                 </div>
                 <div className="flex gap-2">
                   <Link href={`/${language}/my-exams/view/?id=${encodeURIComponent(id)}`} className={btnPrimary}>
-                    {x.practice}
+                    {t(pdfMessages.practice)}
                   </Link>
                   <Link href={`/${language}/my-exams/review/?id=${encodeURIComponent(id)}`} className={`${btnGhost} h-10`}>
-                    {x.review}
+                    {t(pdfMessages.review)}
                   </Link>
                   <button type="button" onClick={() => setToDelete(id)} className={`${btnGhost} h-10 text-rose-600 dark:text-rose-400`}>
-                    {x.delete}
+                    {t(pdfMessages.delete)}
                   </button>
                 </div>
               </li>
@@ -280,13 +320,13 @@ export function CustomExamsView() {
       <AlertDialog open={toDelete !== null} onOpenChange={(o) => !o && setToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>{x.deleteTitle}</AlertDialogTitle>
-            <AlertDialogDescription>{x.deleteDesc}</AlertDialogDescription>
+            <AlertDialogTitle>{t(pdfMessages.deleteTitle)}</AlertDialogTitle>
+            <AlertDialogDescription>{t(pdfMessages.deleteDesc)}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel size="lg">{x.cancel}</AlertDialogCancel>
+            <AlertDialogCancel size="lg">{t(pdfMessages.cancel)}</AlertDialogCancel>
             <AlertDialogAction size="lg" onClick={confirmDelete}>
-              {x.confirmDelete}
+              {t(pdfMessages.confirmDelete)}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

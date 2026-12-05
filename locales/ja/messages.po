@@ -1,0 +1,1324 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-12-05 10:49+0700\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: ja\n"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:588
+msgid "ui.chapterCardProgress"
+msgstr "（完了: {done}/{total}セクション）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:547
+msgid "ui.sourcePage"
+msgstr "（{page}ページ）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:600
+msgid "ui.countedQuestions"
+msgstr "{count, number}問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:617
+msgid "ui.correctCount"
+msgstr "正解{count, number}問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:90
+msgid "ui.favoriteReviewSubtitle"
+msgstr "{count}問の保存済み問題"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:223
+msgid "ui.randomQuestionCount"
+msgstr "ランダム{count}問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:133
+msgid "ui.mistakesReviewSubtitle"
+msgstr "{count}問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:584
+msgid "ui.chapterCardStats"
+msgstr "{sections, number}セクション • 文法{count, number}問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:556
+msgid "ui.resultSummary"
+msgstr "{title} 正解{correct}問。不正解{wrong}問。未回答{skipped}問。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:192
+msgid "pdf.reviewDesc"
+msgstr "AIの読み取りには誤りがある場合があります。印の付いた問題を確認し、必要なら修正して保存してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:455
+msgid "ui.assistantName"
+msgstr "AI アシスタント"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:459
+msgid "ui.assistantShortName"
+msgstr "AI"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:506
+msgid "ui.chatGreeting"
+msgstr "何か質問はありますか？"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:312
+msgid "ui.soundTooltipOff"
+msgstr "サウンドをオン"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:388
+msgid "ui.examSetsUnit"
+msgstr "回分"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:417
+msgid "ui.removeFavorite"
+msgstr "お気に入りから削除"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:38
+msgid "ui.clearAllFavorites"
+msgstr "すべて解除"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:47
+msgid "ui.clearAllFavoritesConfirmTitle"
+msgstr "すべてのお気に入りを解除しますか？"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:308
+msgid "ui.skippedQuestions"
+msgstr "未回答"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:295
+msgid "ui.sectionsInChapter"
+msgstr "{chapter} の問題セクション"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:352
+msgid "ui.kanjiReading"
+msgstr "漢字の読み方"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:447
+msgid "ui.usageSolution"
+msgstr "「{word}」の適切な使い方："
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:372
+msgid "ui.wordUsage"
+msgstr "単語の正しい使い方"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:443
+msgid "ui.usageTitle"
+msgstr "言葉の使い方（用法）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:356
+msgid "ui.kanjiWriting"
+msgstr "漢字の表記"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:50
+msgid "pdf.errNeedOptions"
+msgstr "空欄のない選択肢を二つ以上入力してください"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:84
+msgid "pdf.flagged"
+msgstr "要確認"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:169
+msgid "pdf.questions"
+msgstr "問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:210
+msgid "ui.questionsUnit"
+msgstr "問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:548
+msgid "ui.questionNumber"
+msgstr "第{number}問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:132
+msgid "pdf.needsReview"
+msgstr "問要確認"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:206
+msgid "ui.questionsPracticed"
+msgstr "解答済み問題数"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:85
+msgid "pdf.fullSentence"
+msgstr "完成文（★並べ替え問題）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:56
+msgid "ui.completeSentence"
+msgstr "完全な文 (順序: {order}):"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:525
+msgid "ui.chatQuestion"
+msgstr "質問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:150
+msgid "pdf.orderingQuestion"
+msgstr "並べ替え問題（★）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:360
+msgid "ui.wordFormation"
+msgstr "派生語・複合語の形成"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:141
+msgid "ui.nextQuestion"
+msgstr "次の問題"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:197
+msgid "ui.prevQuestion"
+msgstr "前の問題"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:389
+msgid "ui.chapterRange1"
+msgstr "第1〜10回"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:393
+msgid "ui.chapterRange2"
+msgstr "第11〜20回"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:397
+msgid "ui.chapterRange3"
+msgstr "第21〜30回"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:340
+msgid "ui.totalChapters"
+msgstr "総章数"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:580
+msgid "ui.chapterCardTitle"
+msgstr "第{id}章 • {name}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:142
+msgid "pdf.onlyFlagged"
+msgstr "要確認のみ表示"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:431
+msgid "ui.correctOption"
+msgstr "正解"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:69
+msgid "ui.correctFeedback"
+msgstr "正解！ (+10点)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:439
+msgid "ui.blankHint"
+msgstr "（ ）に入る選択肢を選んでください"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:535
+msgid "ui.chooseBestAnswer"
+msgstr "最もよい答えを選びなさい"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:275
+msgid "ui.section1Instruction"
+msgstr "空欄に入る最もよいものを一つ選びなさい。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:300
+msgid "ui.selectChapterDesc"
+msgstr "学習を続ける章を選択してください"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:46
+msgid "pdf.errAnswer"
+msgstr "選択肢から正解を一つ選んでください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:552
+msgid "ui.languageSelection"
+msgstr "言語を選択"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:124
+msgid "ui.heroHeading"
+msgstr "本日の学習項目を選択"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:291
+msgid "ui.section3Instruction"
+msgstr "（ {num} ）に入る最もよいものを一つ選びなさい。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:283
+msgid "ui.section2Instruction"
+msgstr "★に入る最もよいものを一つ選びなさい。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:364
+msgid "ui.contextVocabulary"
+msgstr "文脈に応じた適切な語彙"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:151
+msgid "ui.noFavoritesTitle"
+msgstr "お気に入りがまだありません"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:42
+msgid "pdf.empty"
+msgstr "まだ試験がありません。最初のPDFをアップロードしましょう。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:435
+msgid "ui.incorrectOption"
+msgstr "不正解（正解: {answer}）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:348
+msgid "ui.wrongFeedback"
+msgstr "不正解！ 正解は {ans} です"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:8
+msgid "ui.notCompleted"
+msgstr "未完了"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:112
+msgid "ui.filterIncomplete"
+msgstr "未完了"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:502
+msgid "ui.chatUnavailable"
+msgstr "チャットボットに接続できませんでした！後でもう一度お試しください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:328
+msgid "ui.streak"
+msgstr "連続正解"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:336
+msgid "ui.themeTooltipLight"
+msgstr "ライトモードに切り替え"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:332
+msgid "ui.themeTooltipDark"
+msgstr "ダークモードに切り替え"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:220
+msgid "pdf.unsaved"
+msgstr "未保存の変更があります"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:523
+msgid "ui.copiedMessage"
+msgstr "コピー済み"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:41
+msgid "pdf.elapsed"
+msgstr "経過時間"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:187
+msgid "pdf.restored"
+msgstr "{n}件を復元しました。無効な{skipped}件をスキップしました。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:127
+msgid "pdf.markChecked"
+msgstr "確認済み"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:203
+msgid "pdf.saved"
+msgstr "保存しました"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:341
+msgid "ui.totalFavorites"
+msgstr "保存済み"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:107
+msgid "pdf.loadingMessages3"
+msgstr "選択肢をじっくり確認中..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:129
+msgid "ui.loadingQuestions"
+msgstr "問題を読み込み中…"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:98
+msgid "pdf.loading"
+msgstr "読み込み中..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:515
+msgid "ui.chatSearching"
+msgstr "検索中..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:405
+msgid "ui.savedQuestionList"
+msgstr "保存済み問題一覧 ({count}問 · {groups}項目)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:33
+msgid "ui.chapterListTitle"
+msgstr "チャプター一覧"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:451
+msgid "ui.answerOption"
+msgstr "選択肢 {answer}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:26
+msgid "pdf.correctAnswer"
+msgstr "正解"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:65
+msgid "ui.correctAnswerLabel"
+msgstr "正解"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:232
+msgid "ui.resetConfirmAction"
+msgstr "リセットする"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:240
+msgid "ui.resetTooltip"
+msgstr "進捗をリセット"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:236
+msgid "ui.resetTitle"
+msgstr "学習進捗をリセットしますか？"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:159
+msgid "pdf.pageTitle"
+msgstr "マイ試験"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:89
+msgid "pdf.homeLink"
+msgstr "マイ試験（PDF）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:97
+msgid "pdf.listTitle"
+msgstr "作成した試験"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:123
+msgid "pdf.loadingMessages7"
+msgstr "長い試験は少し時間がかかります。ページを閉じないでね！"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:58
+msgid "pdf.errNoQuestions"
+msgstr "問題が1つ以上必要です"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:31
+msgid "pdf.deleteDesc"
+msgstr "端末から削除され、元に戻せません（バックアップがある場合を除く）。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:73
+msgid "ui.examFavorites"
+msgstr "過去問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:103
+msgid "ui.filterExamFavorites"
+msgstr "過去問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:107
+msgid "ui.filterExams"
+msgstr "公式過去問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:331
+msgid "ui.tabJlpt"
+msgstr "JLPT 過去問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:74
+msgid "pdf.examNameHint"
+msgstr "空欄の場合、AIがPDFの内容から名前を付けます。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:159
+msgid "ui.pdfSource"
+msgstr "PDFから作成した問題"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:160
+msgid "ui.pointsUnit"
+msgstr "点"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:621
+msgid "ui.cumulativeScore"
+msgstr "累計スコア"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:12
+msgid "ui.accuracy"
+msgstr "正解率"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:155
+msgid "ui.passageTitle"
+msgstr "読解問題の本文"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:287
+msgid "ui.section3DefaultDesc"
+msgstr "文章を読んで、正しい選択肢を選びなさい。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:29
+msgid "ui.changeChapter"
+msgstr "章を変更"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:51
+msgid "ui.close"
+msgstr "閉じる"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:530
+msgid "ui.stopChat"
+msgstr "停止"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:604
+msgid "ui.sectionCorrectCount"
+msgstr "正解 {correct}/{total}問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:78
+msgid "pdf.examPdf"
+msgstr "問題のPDF"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:13
+msgid "pdf.answerPdf"
+msgstr "解答のPDF（任意）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:141
+msgid "pdf.notPdf"
+msgstr "PDFファイルを選択してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:183
+msgid "pdf.restoreFail"
+msgstr "バックアップファイルが無効です。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:215
+msgid "pdf.tooBig"
+msgstr "ファイルが20MBを超えています。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:111
+msgid "pdf.loadingMessages4"
+msgstr "大事なところに下線を引いています..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:119
+msgid "pdf.loadingMessages6"
+msgstr "もうすぐ完了、最終チェック中です..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:465
+msgid "ui.askGrammarExample"
+msgstr "「〜にほかならない」の意味と例文を教えて"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:464
+msgid "ui.sendChat"
+msgstr "メッセージを送信"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:227
+msgid "ui.resetConfirm"
+msgstr "スコア、解答履歴、保存した問題の記録がすべて消去されます。リセットしてもよろしいですか？"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:42
+msgid "ui.clearAllFavoritesConfirmDesc"
+msgstr "この操作により、すべてのお気に入り問題がリストから削除されます。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:421
+msgid "ui.askWordUsage"
+msgstr "言葉「{word}」の使い方（用法問題）について詳しく解説してください：\n"
+"【対象の言葉】\n"
+"{word}\n"
+"\n"
+"【選択肢】\n"
+"{options}\n"
+"\n"
+"【正解】: 選択肢 {answer}\n"
+"なぜこの選択肢が適切で、他の選択肢での使い方が不自然・誤りなのか、コロケーションや文脈を含めて分かりやすく解説してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:426
+msgid "ui.askQuestionExplanation"
+msgstr "この問題について詳しく解説してください：\n"
+"【問題】\n"
+"{question}\n"
+"\n"
+"【選択肢】\n"
+"{options}\n"
+"\n"
+"【正解】: 選択肢 {answer}\n"
+"なぜこの選択肢が正解で、他の選択肢が不適切なのか、文法や意味を分かりやすく説明してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:60
+msgid "ui.completedBadge"
+msgstr "完了"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:215
+msgid "ui.quizCompletedTitle"
+msgstr "練習セッション完了！"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:142
+msgid "ui.nextSection"
+msgstr "次のセクションへ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:4
+msgid "ui.askAiAboutQuestion"
+msgstr "AIで解説"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:526
+msgid "ui.chatPlaceholder"
+msgstr "質問を入力... (Shift+Enterで改行)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:510
+msgid "ui.chatHelp"
+msgstr "文法の解説、選択肢の理由、公式過去問の内容をいつでも質問してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:204
+msgid "pdf.sectionInstruction"
+msgstr "セクションの指示文"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:24
+msgid "pdf.cancel"
+msgstr "キャンセル"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:28
+msgid "ui.cancel"
+msgstr "キャンセル"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:485
+msgid "ui.chatTitle"
+msgstr "JLPT N2 AI アシスタント"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:561
+msgid "ui.appName"
+msgstr "JLPT N2 文法マスター"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:562
+msgid "ui.websiteTitle"
+msgstr "JLPT N2 文法マスター - 文法・過去問対策"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:219
+msgid "ui.quizResultTitle"
+msgstr "練習結果"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:146
+msgid "ui.noFavoritesDesc"
+msgstr "問題を解く際に、星マークを押して後で復習したい問題を保存できます。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:612
+msgid "ui.grammarHeroDescription"
+msgstr "全{chapters}章・{questions}問。各章で文の文法1、文の文法2（★）、文章の文法を練習できます。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:182
+msgid "pdf.restore"
+msgstr "復元"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:7
+msgid "pdf.answerHint"
+msgstr "解答PDFがない場合、AIが正解を推測するため誤りの可能性があります。必ず確認してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:210
+msgid "pdf.storageFail"
+msgstr "端末のデータを読み込めませんでした。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:37
+msgid "pdf.draftStorageError"
+msgstr "下書きを保存できません。ページを離れる前に変更を保存してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:199
+msgid "pdf.saveFail"
+msgstr "試験を保存できませんでした。編集中の内容は残っています。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:256
+msgid "ui.saveProgressError"
+msgstr "進捗を端末に保存できません。一時的にこのセッションに保持しています。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:477
+msgid "ui.chatConnectionError"
+msgstr "AIに接続できませんでした（{url}）。{detail}"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:202
+msgid "ui.questionsLoadError"
+msgstr "問題を読み込めませんでした。もう一度お試しください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:198
+msgid "ui.questionNotFound"
+msgstr "該当する問題が見つかりません。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:413
+msgid "ui.noFavoriteMatches"
+msgstr "条件に一致するお気に入り問題が見つかりませんでした。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:137
+msgid "pdf.notFound"
+msgstr "この端末にこの試験は見つかりません。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:543
+msgid "ui.chatOffline"
+msgstr "サーバーに接続できません"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:93
+msgid "pdf.importFail"
+msgstr "問題を抽出できませんでした。サーバーを確認して再試行してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:191
+msgid "pdf.review"
+msgstr "確認"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:197
+msgid "pdf.reviewTitle"
+msgstr "試験の確認"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:74
+msgid "ui.examSectionSubtitle"
+msgstr "言語知識（文字・語彙・文法）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:12
+msgid "pdf.answerOption"
+msgstr "選択肢"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:27
+msgid "ui.bookmark"
+msgstr "この問題を保存"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:198
+msgid "pdf.save"
+msgstr "変更を保存"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:189
+msgid "ui.practiceThisExam"
+msgstr "この回の{count}問を練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:165
+msgid "ui.practiceAllFavorites"
+msgstr "保存した{count}問を練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:592
+msgid "ui.practiceWholeChapter"
+msgstr "章全体を練習（{count}問）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:193
+msgid "ui.practiceThisQuestion"
+msgstr "この問題を解く"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:177
+msgid "ui.practiceGroupFavorites"
+msgstr "この試験を練習 ({count})"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:82
+msgid "ui.exploreExamsBtn"
+msgstr "過去問を練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:244
+msgid "ui.retrySection"
+msgstr "もう一度挑戦"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:185
+msgid "ui.practiceRandomFavorites"
+msgstr "保存した問題をランダム練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:86
+msgid "ui.exploreGrammarBtn"
+msgstr "文法を練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:120
+msgid "ui.grammarSectionTitle"
+msgstr "章別文法演習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:211
+msgid "ui.quickQuizTitle"
+msgstr "スピード練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:181
+msgid "ui.practiceRandom"
+msgstr "20問スピード練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:160
+msgid "pdf.practice"
+msgstr "練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:161
+msgid "ui.practiceAll"
+msgstr "全問題を練習する"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:409
+msgid "ui.practiceSavedQuestions"
+msgstr "すべて練習 ({count})"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:625
+msgid "ui.practiceAllWithCount"
+msgstr "全問題を練習する（{count}問）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:173
+msgid "ui.practiceEntireExam"
+msgstr "JLPT過去問をまとめて練習（{count}問）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:531
+msgid "ui.appTagline"
+msgstr "N2の文法・過去問対策"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:608
+msgid "ui.grammarHeroTitle"
+msgstr "N2文法を練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:169
+msgid "ui.practiceEntireChapter"
+msgstr "{chapter} 全体を練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:539
+msgid "ui.chatOnline"
+msgstr "サーバーはオンラインです"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:99
+msgid "pdf.loadingMessages1"
+msgstr "ネコがPDFを開いています..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:103
+msgid "pdf.loadingMessages2"
+msgstr "ニャー、問題を1問ずつ読んでいます..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:498
+msgid "ui.expandChat"
+msgstr "チャットを拡大"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:324
+msgid "ui.speakSentence"
+msgstr "文を再生"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:216
+msgid "pdf.translation"
+msgstr "ベトナム語訳（任意）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:575
+msgid "ui.starQuestion"
+msgstr "★の問題"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:108
+msgid "ui.filterGrammarFavorites"
+msgstr "文法"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:116
+msgid "ui.grammarFavorites"
+msgstr "文法"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:330
+msgid "ui.tabGrammar"
+msgstr "文法"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:376
+msgid "ui.sentenceGrammar"
+msgstr "文の文法判断"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:576
+msgid "ui.passageGrammar"
+msgstr "文章の文法"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:519
+msgid "ui.chatSources"
+msgstr "参照文献:"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:481
+msgid "ui.resizeChatHint"
+msgstr "ダブルクリックで拡大/縮小"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:62
+msgid "pdf.errSectionName"
+msgstr "セクション名を入力してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:165
+msgid "pdf.questionText"
+msgstr "問題文"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:248
+msgid "ui.reviewCustomMistakes"
+msgstr "PDFの間違えた問題を復習（{count}問）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:252
+msgid "ui.reviewMistakes"
+msgstr "間違えた{count}問を復習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:137
+msgid "ui.mistakesReviewTitle"
+msgstr "間違えた問題の復習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:94
+msgid "ui.favoriteReviewTitle"
+msgstr "お気に入りの復習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:161
+msgid "pdf.processingDestination"
+msgstr "問題PDF、解答PDF、端末IDの送信先"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:209
+msgid "pdf.sections"
+msgstr "セクション"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:299
+msgid "ui.sectionsUnit"
+msgstr "セクション"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:596
+msgid "ui.sectionNumber"
+msgstr "第{number}セクション"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:469
+msgid "ui.askGrammarDifference"
+msgstr "「〜にあたって」と「〜に際して」の違いは？"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:136
+msgid "pdf.newSection"
+msgstr "新しいセクション"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:384
+msgid "ui.examSectionUnit"
+msgstr "大問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:320
+msgid "ui.speakQuestion"
+msgstr "問題を再生"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:17
+msgid "pdf.back"
+msgstr "戻る"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:21
+msgid "ui.back"
+msgstr "戻る"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:524
+msgid "ui.copyMessage"
+msgstr "コピー"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:18
+msgid "pdf.backup"
+msgstr "バックアップ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:19
+msgid "pdf.backupScope"
+msgstr "保存済みのPDF問題、進捗、誤答、お気に入りをバックアップします。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:115
+msgid "pdf.loadingMessages5"
+msgstr "問題をセクションごとに整理中..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:380
+msgid "ui.wordOrder"
+msgstr "並べ替え・★に入るもの"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:261
+msgid "ui.score"
+msgstr "スコア"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:64
+msgid "ui.correct"
+msgstr "正解数"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:347
+msgid "ui.wrong"
+msgstr "不正解数"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:154
+msgid "pdf.pageDesc"
+msgstr "選択式問題を含むPDF（試験・テスト・問題集など）をアップロードすると、AIが練習問題に変換します。抽出した試験はこの端末に保存されます。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:224
+msgid "pdf.uploadTitle"
+msgstr "PDFから作成"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:316
+msgid "ui.soundTooltipOn"
+msgstr "サウンドをオフ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:98
+msgid "ui.filterAll"
+msgstr "すべて"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:99
+msgid "ui.filterAllFavorites"
+msgstr "すべて"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:13
+msgid "ui.allQuestionsSubtitle"
+msgstr "全 {count} 問"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:17
+msgid "ui.allQuestionsTitle"
+msgstr "全問題練習"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:79
+msgid "pdf.examTitle"
+msgstr "試験名"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:70
+msgid "pdf.examName"
+msgstr "試験名（任意）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:208
+msgid "pdf.sectionName"
+msgstr "セクション名"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:5
+msgid "pdf.addQuestion"
+msgstr "問題を追加"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:4
+msgid "pdf.addOption"
+msgstr "選択肢を追加"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:6
+msgid "pdf.addSection"
+msgstr "セクションを追加"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:54
+msgid "pdf.errNeedText"
+msgstr "問題文がありません"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:52
+msgid "ui.collapsePassage"
+msgstr "折りたたむ"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:128
+msgid "ui.hideOptions"
+msgstr "閉じる"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:463
+msgid "ui.retryChat"
+msgstr "再試行"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:494
+msgid "ui.collapseChat"
+msgstr "縮小 (元のサイズに戻す)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:66
+msgid "pdf.errSequence"
+msgstr "正しい順序は選択肢の並べ替えである必要があります"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:146
+msgid "pdf.orderedSequence"
+msgstr "正しい順序（例：4,3,1,2）（★並べ替え問題）"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:262
+msgid "ui.searchFavoritesPlaceholder"
+msgstr "保存した問題、語彙、選択肢を検索..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:401
+msgid "ui.searchExamQuestions"
+msgstr "問題文、語彙、漢字で検索..."
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:266
+msgid "ui.searchPlaceholder"
+msgstr "文法、問題文、章で検索 (例: 第1回, あげく, 毎晩...)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:342
+msgid "ui.totalQuestions"
+msgstr "総問題数"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:489
+msgid "ui.chatSubtitle"
+msgstr "公式過去問・文法検索 (RAG)"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:571
+msgid "ui.multipleChoice"
+msgstr "選択問題"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:214
+msgid "pdf.submit"
+msgstr "問題を抽出"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:368
+msgid "ui.synonyms"
+msgstr "同義語・言い換え表現"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:473
+msgid "ui.askReading"
+msgstr "「才能」の読み方は？"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:566
+msgid "ui.websiteDescription"
+msgstr "JLPT N2の文法を学ぶアプリ。30章・480問で文の文法1、文の文法2（★）、文章の文法を練習できます。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:23
+msgid "ui.backToSections"
+msgstr "セクション一覧に戻る"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:22
+msgid "ui.backHome"
+msgstr "ホームに戻る"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:128
+msgid "pdf.needPdf"
+msgstr "PDFファイルを選択してください。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:80
+msgid "pdf.fixErrors"
+msgstr "保存前に次のエラーを修正してください："
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:304
+msgid "ui.showOptions"
+msgstr "選択肢・解説を表示"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:78
+msgid "ui.expandPassage"
+msgstr "全文表示"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:346
+msgid "ui.viewResult"
+msgstr "結果を見る"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:30
+msgid "pdf.delete"
+msgstr "削除"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:37
+msgid "ui.clear"
+msgstr "クリア"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:174
+msgid "pdf.removeQuestion"
+msgstr "問題を削除"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:25
+msgid "pdf.confirmDelete"
+msgstr "削除する"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:36
+msgid "pdf.deleteTitle"
+msgstr "この試験を削除しますか？"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:493
+msgid "ui.clearChat"
+msgstr "会話をクリア"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:170
+msgid "pdf.removeOption"
+msgstr "選択肢を削除"
+
+#. js-lingui-explicit-id
+#: lib/i18n/pdf-messages.ts:178
+msgid "pdf.removeSection"
+msgstr "セクションを削除"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:329
+msgid "ui.tabFavorites"
+msgstr "お気に入り"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:270
+msgid "ui.section1DefaultDesc"
+msgstr "次の文の（ ）に入れるのに最もよいものを、1・2・3・4から一つ選びなさい。"
+
+#. js-lingui-explicit-id
+#: lib/i18n/ui-messages.ts:279
+msgid "ui.section2DefaultDesc"
+msgstr "次の文の★に入る最もよいものを、1・2・3・4から一つ選びなさい。"

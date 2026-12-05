@@ -5,6 +5,7 @@ export interface RawQuestion {
   options: Record<string, string>
   options_vi?: Record<string, string>
   answer: number
+  kind?: "choice" | "ordering"
   ordered_sequence?: number[]
   full_sentence?: string
 }
@@ -24,11 +25,23 @@ export interface Chapter {
   sections: RawSection[]
 }
 
+export interface ChapterSummary {
+  chapter_id: number | string
+  chapter_name: string
+  category: "grammar" | "exam"
+  subtitle?: string
+  questionCount: number
+  sectionCount: number
+  sectionQuestionCounts: readonly number[]
+}
+
+export type ChapterSource = "grammar" | "jlpt" | "pdf"
+
 export interface QuizQuestionItem {
   id: string
   chapterId: number | string
   chapterName: string
-  category?: "grammar" | "exam"
+  category?: "grammar" | "exam" | "custom"
   sectionIndex: number
   sectionName: string
   sectionInstruction?: string

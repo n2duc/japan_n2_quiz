@@ -37,3 +37,10 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Generated and interpreter caches
+/lib/chapter-search-index.ts
+/locales/*/messages.ts
+__pycache__/
+*.py[cod]
+/.pnpm-store/

@@ -4,3 +4,10 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   msw: false
+
+minimumReleaseAgeExclude:
+  - '@shadcn/registry@0.3.1'
+  - shadcn@4.24.1
+
+overrides:
+  cross-spawn@7: "^7.1.1"

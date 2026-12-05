@@ -807,6 +807,7 @@
             "3": "なかった",
             "4": "全く新しい"
           },
+          "ordered_sequence": [3, 4, 2, 1],
           "answer": 2,
           "options_vi": {
             "1": "đang trở thành / có",
@@ -824,6 +825,7 @@
             "3": "10年以上一日も",
             "4": "日記を書くなんて"
           },
+          "ordered_sequence": [2, 3, 1, 4],
           "answer": 1,
           "options_vi": {
             "1": "không bỏ sót",
@@ -841,6 +843,7 @@
             "3": "次第にピンクへと変化していく",
             "4": "夕方が近づくにつれて"
           },
+          "ordered_sequence": [2, 1, 4, 3],
           "answer": 4,
           "options_vi": {
             "1": "hoa (chủ ngữ)",
@@ -858,6 +861,7 @@
             "3": "早いと思って",
             "4": "自分でやってしまったほうが"
           },
+          "ordered_sequence": [1, 4, 3, 2],
           "answer": 3,
           "options_vi": {
             "1": "hơn là bắt viết lại",
@@ -875,6 +879,7 @@
             "3": "引き受けた",
             "4": "と頼まれて"
           },
+          "ordered_sequence": [2, 4, 3, 1],
           "answer": 3,
           "options_vi": {
             "1": "là công việc giáo viên trung tâm luyện thi",
